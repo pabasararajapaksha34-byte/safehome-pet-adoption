@@ -1,0 +1,8 @@
+.DS_Store
+.Vscode/
+>idea/
+
+.env
+/vendor/
+
+*.log
