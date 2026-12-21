@@ -52,23 +52,20 @@ Member 3 – Adoption Management
 
 Project Structure
 
-safehome/
-│
-├── Member-1-User-Management/
-│   ├── config/
-│   ├── index.php
-│   ├── register.php
-│   ├── login.php
-│   ├── profile.php
-│   ├── edit-profile.php
-│   ├── logout.php
-│   └── style.css
-│
-├── Member-2-Pet-Management/
-│
-├── Member-3-Adoption-Management/
-│
-└── README.md
+Folder / File	Description
+safehome/	Main project directory
+Member-1-User-Management/	Handles user registration, login and profile management
+config/	Contains database configuration
+index.php	Main page
+register.php	User registration
+login.php	User login
+profile.php	Displays user profile
+edit-profile.php	Updates user profile
+logout.php	Logs out the user
+style.css	Styles the user interface
+Member-2-Pet-Management/	Handles pet information management
+Member-3-Adoption-Management/	Handles adoption requests
+README.md	Project documentation
 
 Installation and Setup
 
