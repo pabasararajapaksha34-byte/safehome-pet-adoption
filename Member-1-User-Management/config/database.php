@@ -13,9 +13,13 @@ $conn = new mysqli(
 );
 
 if ($conn->connect_error) {
-    die("Database connection failed: " . $conn->connect_error);
+    error_log("Database connection failed: " . $conn->connect_error);
+    die("Unable to connect to the database.");
 }
 
-$conn->set_charset("utf8mb4");
+if (!$conn->set_charset("utf8mb4")) {
+    error_log("Database charset error: " . $conn->error);
+    die("Database configuration error.");
+}
 
 ?>
