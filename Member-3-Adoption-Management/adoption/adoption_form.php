@@ -2,26 +2,23 @@
 <?php
 session_start();
 
-require_once __DIR__ . "/../../config/database.php";
+require_once __DIR__ . "/../config/database.php";
 
-// Check whether user is logged in
 if (!isset($_SESSION["user_id"])) {
     header("Location: ../../login.php");
     exit();
 }
 
-// Get available pets
+$user_id = $_SESSION["user_id"];
+$full_name = $_SESSION["full_name"] ?? "";
+$email = $_SESSION["email"] ?? "";
+
 $sql = "SELECT pet_id, name, species, breed, age, gender
         FROM Pets
         WHERE status = 'Available'
         ORDER BY pet_id DESC";
 
 $result = $conn->query($sql);
-
-// Create CSRF token
-if (empty($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
 ?>
 
 <!DOCTYPE html>
@@ -29,19 +26,14 @@ if (empty($_SESSION["csrf_token"])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pet Adoption Form</title>
+    <title>Adoption Application</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
         body {
-            margin: 0;
-            padding: 30px 15px;
             font-family: Arial, sans-serif;
-            background: #f2f7f3;
-            color: #263b2e;
+            background: #f4f7f4;
+            margin: 0;
+            padding: 30px;
         }
 
         .container {
@@ -49,56 +41,47 @@ if (empty($_SESSION["csrf_token"])) {
             margin: auto;
             background: white;
             padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #ccc;
         }
 
-        h1 {
+        h2 {
+            color: #14532d;
             text-align: center;
-            color: #176b45;
         }
 
         label {
             display: block;
-            margin-top: 17px;
+            margin-top: 15px;
             font-weight: bold;
         }
 
         input, select, textarea {
             width: 100%;
-            padding: 12px;
+            padding: 11px;
             margin-top: 7px;
             border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 100px;
+            border-radius: 5px;
+            box-sizing: border-box;
         }
 
         button {
             width: 100%;
             margin-top: 22px;
-            padding: 13px;
-            border: none;
-            border-radius: 6px;
-            background: #176b45;
+            padding: 12px;
+            background: #166534;
             color: white;
-            font-size: 16px;
+            border: none;
+            border-radius: 5px;
             cursor: pointer;
         }
 
         button:hover {
-            background: #105536;
+            background: #14532d;
         }
 
-        .link {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #176b45;
+        .message {
+            color: #b91c1c;
         }
     </style>
 </head>
@@ -107,70 +90,80 @@ if (empty($_SESSION["csrf_token"])) {
 
 <div class="container">
 
-    <h1>Pet Adoption Request</h1>
+    <h2>Pet Adoption Application</h2>
 
-    <p>Fill in the form below to apply for pet adoption.</p>
+    <?php if (isset($_GET["error"])): ?>
+        <p class="message">Please fill in all required fields correctly.</p>
+    <?php endif; ?>
 
-    <form action="submit_adoption.php" method="POST">
+    <?php if ($result && $result->num_rows > 0): ?>
 
-        <input type="hidden" name="csrf_token"
-               value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
+    <form action="submit_adoption.php" method="POST" id="adoptionForm">
 
         <label>Select Pet</label>
 
-        <select name="pet_id" required>
+        <select name="pet_id" id="pet_id" required>
             <option value="">-- Select a Pet --</option>
 
-            <?php if ($result && $result->num_rows > 0): ?>
-
-                <?php while ($pet = $result->fetch_assoc()): ?>
-
-                    <option value="<?php echo (int)$pet["pet_id"]; ?>">
-                        <?php echo htmlspecialchars($pet["name"]); ?>
-                        -
-                        <?php echo htmlspecialchars($pet["species"]); ?>
-                        (<?php echo htmlspecialchars($pet["breed"]); ?>)
-                    </option>
-
-                <?php endwhile; ?>
-
-            <?php else: ?>
-
-                <option value="" disabled>No available pets</option>
-
-            <?php endif; ?>
+            <?php while ($pet = $result->fetch_assoc()): ?>
+                <option value="<?php echo $pet["pet_id"]; ?>">
+                    <?php
+                    echo htmlspecialchars(
+                        $pet["name"] . " - " .
+                        $pet["species"] . " (" .
+                        $pet["breed"] . ")"
+                    );
+                    ?>
+                </option>
+            <?php endwhile; ?>
 
         </select>
 
         <label>Applicant Name</label>
         <input type="text"
-               value="<?php echo htmlspecialchars($_SESSION["full_name"] ?? ""); ?>"
+               name="applicant_name"
+               value="<?php echo htmlspecialchars($full_name); ?>"
                readonly>
 
         <label>Email</label>
         <input type="email"
-               value="<?php echo htmlspecialchars($_SESSION["email"] ?? ""); ?>"
+               name="applicant_email"
+               value="<?php echo htmlspecialchars($email); ?>"
                readonly>
 
         <label>Phone Number</label>
-        <input type="tel" name="phone"
-               maxlength="20" required>
+        <input type="tel"
+               name="phone"
+               id="phone"
+               required
+               maxlength="20">
 
         <label>Address</label>
-        <textarea name="address" required></textarea>
+        <textarea name="address"
+                  id="address"
+                  rows="3"
+                  required></textarea>
 
         <label>Why do you want to adopt this pet?</label>
-        <textarea name="reason" required></textarea>
+        <textarea name="reason"
+                  id="reason"
+                  rows="4"
+                  required></textarea>
 
         <button type="submit">Submit Adoption Request</button>
 
     </form>
 
-    <a class="link" href="my_requests.php">
-        View My Adoption Requests
-    </a>
+    <?php else: ?>
+
+        <p>No available pets at the moment.</p>
+
+    <?php endif; ?>
 
 </div>
 
+<script src="../js/adoption.js"></script>
+
 </body>
 </html>
+
