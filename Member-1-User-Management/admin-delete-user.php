@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 require_once "config/database.php";
@@ -70,6 +71,7 @@ if ($stmt->execute()) {
 $stmt->close();
 $conn->close();
 
+// Redirect back to dashboard
 header("Location: admin-dashboard.php?message=" . $message);
 exit();
 ?>
