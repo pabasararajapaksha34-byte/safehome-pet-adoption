@@ -1,21 +1,19 @@
-# safehome-pet-adoption
-A web-based platform designed to raise awareness about abandoned and street animals, support animal welfare, and promote responsible pet care and adoption.
+Member 1 – User Management
 
-🐾 SafeHome – Animal Welfare & Adoption Platform
+About
 
-About the Project
+This module is responsible for managing user accounts in the SafeHome Pet Adoption System. It allows users to register, log in, view and update their profile information, and manage their accounts.
 
-SafeHome is a web-based application developed to raise awareness about abandoned and street animals, especially cats and dogs.
+Features
 
-The main purpose of this project is to provide information about abandoned animals, promote animal welfare, encourage responsible pet care, and support the adoption process.
-
-Objectives
-
-* Raise awareness about abandoned and street animals.
-* Provide information about animals in need.
-* Encourage responsible pet ownership.
-* Support the pet adoption process.
-* Promote animal welfare and kindness.
+* User Registration
+* User Login
+* User Profile Management
+* Edit Profile Details
+* Delete User Account
+* User Logout
+* Secure Password Hashing
+* MySQL Database Connection
 
 Technologies Used
 
@@ -24,64 +22,47 @@ Technologies Used
 * PHP
 * MySQL
 * XAMPP
-* JavaScript
 
-Project Modules and Team Members
+Files and Their Responsibilities
 
-Member 1 – User Management
+File Name	Description
+index.php	Main page of the User Management module
+register.php	Allows new users to create accounts
+login.php	Allows registered users to log in
+profile.php	Displays user profile information
+edit-profile.php	Allows users to update profile details
+delete-account.php	Allows users to delete their accounts
+logout.php	Logs users out of the system
+style.css	Contains styling for the module
+config/database.php	Connects the application to the MySQL database
 
-* User Registration
-* User Login
-* View User Profile
-* Edit User Profile
-* User Logout
+Database
 
-Member 2 – Pet Management
+Database Name: safehome_db
 
-* Add Pet Details
-* View Pet Information
-* Update Pet Details
-* Delete Pet Records
+Table Name: users
 
-Member 3 – Adoption Management
+The users table stores:
 
-* Submit Adoption Requests
-* View Adoption Requests
-* Approve Adoption Requests
-* Reject Adoption Requests
-
-Project Structure
-
-Folder / File	Description
-safehome/	Main project directory
-Member-1-User-Management/	Handles user registration, login and profile management
-config/	Contains database configuration
-index.php	Main page
-register.php	User registration
-login.php	User login
-profile.php	Displays user profile
-edit-profile.php	Updates user profile
-logout.php	Logs out the user
-style.css	Styles the user interface
-Member-2-Pet-Management/	Handles pet information management
-Member-3-Adoption-Management/	Handles adoption requests
-README.md	Project documentation
+* User ID
+* Full Name
+* Email
+* Phone Number
+* Password
+* Account Creation Date
 
 Installation and Setup
 
-1. Install XAMPP.
+1. Install and open XAMPP.
 2. Start Apache and MySQL.
-3. Create a MySQL database named safehome_db.
-4. Configure the database connection.
-5. Place the project folder inside the XAMPP htdocs directory.
-6. Open the project using a web browser.
+3. Create the safehome_db database using phpMyAdmin.
+4. Import the project’s database.sql file.
+5. Place the project inside the XAMPP htdocs folder.
+6. Update the database connection settings in config/database.php.
+7. Open the following URL in your browser:
 
-Project Team
+http://localhost/safehome/Member-1-User-Management/
 
-* Member 1 – User Management
-* Member 2 – Pet Management
-* Member 3 – Adoption Management
+Module Responsibility
 
-Purpose
-
-Every animal deserves a safe home, love, and care. 🐾
+Member 1 is responsible for developing and maintaining the User Management functionality of the SafeHome Pet Adoption System.
