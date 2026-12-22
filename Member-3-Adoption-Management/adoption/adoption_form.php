@@ -10,7 +10,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafeHome | Adoption Home</title>
+    <title>SafeHome | Pet Adoption</title>
 
     <style>
         * {
@@ -93,7 +93,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
             text-align: center;
         }
 
-        .hero-image .animals {
+        .animals {
             font-size: 130px;
             background: #d3eadb;
             border-radius: 30px;
@@ -274,7 +274,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
         </ul>
     </nav>
 
-
     <!-- Hero Section -->
     <section class="hero">
 
@@ -302,7 +301,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
     </section>
 
-
     <!-- Services Section -->
     <section class="section">
 
@@ -329,7 +327,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
                 </a>
             </div>
 
-
             <div class="service-card">
                 <div class="emoji">📝</div>
 
@@ -344,7 +341,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
                     Apply Now
                 </a>
             </div>
-
 
             <div class="service-card">
                 <div class="emoji">📋</div>
@@ -365,7 +361,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
     </section>
 
-
     <!-- How Adoption Works -->
     <section class="section">
 
@@ -379,7 +374,9 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
             <div class="step">
                 <div class="step-number">1</div>
+
                 <h3>Explore Pets</h3>
+
                 <p>
                     Browse through our available pets and
                     choose your favourite companion.
@@ -388,7 +385,9 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
             <div class="step">
                 <div class="step-number">2</div>
+
                 <h3>Apply for Adoption</h3>
+
                 <p>
                     Complete the adoption application form
                     with your details.
@@ -397,7 +396,9 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
             <div class="step">
                 <div class="step-number">3</div>
+
                 <h3>Wait for Approval</h3>
+
                 <p>
                     Our team will review your application
                     and update its status.
@@ -406,7 +407,9 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
             <div class="step">
                 <div class="step-number">4</div>
+
                 <h3>Welcome Your Pet</h3>
+
                 <p>
                     Once approved, get ready to welcome
                     your new family member.
@@ -416,7 +419,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
         </div>
 
     </section>
-
 
     <!-- Call To Action -->
     <section class="cta">
@@ -433,7 +435,6 @@ $isLoggedIn = isset($_SESSION["user_id"]);
         </a>
 
     </section>
-
 
     <!-- Footer -->
     <footer>
