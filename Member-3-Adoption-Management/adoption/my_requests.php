@@ -167,6 +167,11 @@ footer{background:#176b4a;color:white;text-align:center;padding:22px}
                 <?php echo htmlspecialchars($request["request_date"]); ?>
             </p>
 
+            <a href="adoption_details.php?request_id=<?php echo (int)$request["request_id"]; ?>"
+   class="btn">
+    View Details
+</a>
+
         </div>
 
     <?php endforeach; ?>
