@@ -1,4 +1,4 @@
-
+```php
 <?php
 session_start();
 
@@ -23,6 +23,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
         body {
             background: #eaf5ee;
             color: #234b38;
+            overflow-x: hidden;
         }
 
         nav {
@@ -154,6 +155,11 @@ $isLoggedIn = isset($_SESSION["user_id"]);
             padding: 30px 22px;
             border-radius: 15px;
             box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+            transition: 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-6px);
         }
 
         .service-card .emoji {
@@ -234,6 +240,43 @@ $isLoggedIn = isset($_SESSION["user_id"]);
             margin-top: 40px;
         }
 
+        /* Walking Pet Animation */
+
+        .walking-pet {
+            position: fixed;
+            bottom: 12px;
+            left: -100px;
+            z-index: 999;
+            pointer-events: none;
+            animation: walkAcross 15s linear infinite;
+        }
+
+        .pet-emoji {
+            font-size: 55px;
+            display: inline-block;
+            animation: petBounce 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes walkAcross {
+            0% {
+                left: -100px;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        @keyframes petBounce {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-8px);
+            }
+        }
+
         @media (max-width: 600px) {
             nav {
                 flex-direction: column;
@@ -250,6 +293,21 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
             .hero {
                 padding-top: 45px;
+            }
+
+            .animals {
+                font-size: 90px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .walking-pet,
+            .pet-emoji {
+                animation: none;
+            }
+
+            .walking-pet {
+                left: 15px;
             }
         }
     </style>
@@ -269,7 +327,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
             <?php if ($isLoggedIn): ?>
                 <li><a href="my_requests.php">My Account</a></li>
             <?php else: ?>
-                <li><a href="../login.php">Login</a></li>
+                <li><a href="../../login.php">Login</a></li>
             <?php endif; ?>
         </ul>
     </nav>
@@ -436,6 +494,11 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
     </section>
 
+    <!-- Walking Pet Animation -->
+    <div class="walking-pet">
+        <span class="pet-emoji">🐕</span>
+    </div>
+
     <!-- Footer -->
     <footer>
         <p>© 2026 SafeHome Pet Adoption System. All Rights Reserved.</p>
@@ -443,3 +506,4 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
 </body>
 </html>
+```
