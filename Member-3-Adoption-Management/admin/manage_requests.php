@@ -22,12 +22,17 @@ $sql = "SELECT ar.request_id, ar.applicant_name,
         ORDER BY ar.request_date DESC";
 
 $result = $conn->query($sql);
+
+if (!$result) {
+    die("Unable to load adoption requests.");
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Adoption Requests</title>
 
     <style>
@@ -77,7 +82,7 @@ $result = $conn->query($sql);
 
     <h2>Manage Adoption Requests</h2>
 
-    <?php if ($result && $result->num_rows > 0): ?>
+    <?php if ($result->num_rows > 0): ?>
 
     <table>
         <tr>
@@ -94,7 +99,7 @@ $result = $conn->query($sql);
         <?php while ($row = $result->fetch_assoc()): ?>
 
         <tr>
-            <td><?php echo $row["request_id"]; ?></td>
+            <td><?php echo (int)$row["request_id"]; ?></td>
 
             <td>
                 <?php echo htmlspecialchars($row["applicant_name"]); ?>
@@ -121,7 +126,7 @@ $result = $conn->query($sql);
             </td>
 
             <td>
-                <a href="update_adoption.php?id=<?php echo $row["request_id"]; ?>">
+                <a href="update_adoption.php?id=<?php echo (int)$row["request_id"]; ?>">
                     Update
                 </a>
             </td>
