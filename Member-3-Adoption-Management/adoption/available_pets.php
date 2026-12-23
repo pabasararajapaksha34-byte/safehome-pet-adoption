@@ -5,7 +5,7 @@ require_once __DIR__ . "/../config/database.php";
 
 $isLoggedIn = isset($_SESSION["user_id"]);
 
-$sql = "SELECT pet_id, name, species, breed, age, gender, description, status
+$sql = "SELECT pet_id, name, species, breed, age, gender, description, image, status
         FROM Pets
         WHERE status = 'Available'
         ORDER BY pet_id DESC";
@@ -63,14 +63,18 @@ footer{background:#176b4a;color:white;text-align:center;padding:22px}
 
 <nav>
     <a href="adoption_home.php" class="logo">SafeHome 🐾</a>
+
     <ul>
         <li><a href="adoption_home.php">Home</a></li>
+
         <li><a href="available_pets.php">Available Pets</a></li>
-        <li><a href="my_requests.php">My Requests</a></li>
+
         <?php if ($isLoggedIn): ?>
-            <li><a href="my_requests.php">My Account</a></li>
-        <?php else: ?>
-            <li><a href="../login.php">Login</a></li>
+            <li><a href="my_requests.php">My Requests</a></li>
+        <?php endif; ?>
+
+        <?php if (!$isLoggedIn): ?>
+            <li><a href="../../login.php">Login</a></li>
         <?php endif; ?>
     </ul>
 </nav>
@@ -78,6 +82,7 @@ footer{background:#176b4a;color:white;text-align:center;padding:22px}
 <section class="heading">
     <h1>Meet Your New Best Friend 🐾</h1>
     <p>Explore our lovely pets and find the perfect companion for your family.</p>
+
     <div class="pet-count">
         <?php echo count($pets); ?> Pets Available
     </div>
@@ -168,3 +173,5 @@ footer{background:#176b4a;color:white;text-align:center;padding:22px}
 
 </body>
 </html>
+
+
