@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -7,7 +8,7 @@ require_once __DIR__ . "/../config/database.php";
     Check whether the user is logged in.
 */
 if (!isset($_SESSION["user_id"])) {
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -27,7 +28,6 @@ if ($requestId <= 0) {
 
 /*
     Get adoption request and pet details.
-
     A user can view only their own adoption request.
 */
 $sql = "SELECT
@@ -132,6 +132,9 @@ if ($species === "cat") {
         body {
             background: #eaf5ee;
             color: #234b38;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         nav {
@@ -355,6 +358,7 @@ if ($species === "cat") {
             color: white;
             text-align: center;
             padding: 22px;
+            margin-top: auto;
         }
 
         @media(max-width: 600px) {
@@ -507,68 +511,28 @@ if ($species === "cat") {
         <div class="details-grid">
 
             <div class="detail">
-
                 <strong>Pet Name</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["pet_name"]);
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["pet_name"]); ?></span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Species</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["species"]);
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["species"]); ?></span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Breed</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["breed"] ?: "Not specified");
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["breed"] ?: "Not specified"); ?></span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Age</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars((string)$request["age"]);
-                    ?>
-                    years
-                </span>
-
+                <span><?php echo htmlspecialchars((string)$request["age"]); ?> years</span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Gender</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["gender"] ?: "Not specified");
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["gender"] ?: "Not specified"); ?></span>
             </div>
 
         </div>
@@ -592,62 +556,29 @@ if ($species === "cat") {
         <!-- APPLICANT DETAILS -->
 
         <h3 class="section-title" style="margin-top:30px;">
-
             Applicant Information
-
         </h3>
 
         <div class="details-grid">
 
             <div class="detail">
-
                 <strong>Applicant Name</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["applicant_name"]);
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["applicant_name"]); ?></span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Email Address</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["applicant_email"]);
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["applicant_email"]); ?></span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Phone Number</strong>
-
-                <span>
-                    <?php
-                    echo htmlspecialchars($request["phone"]);
-                    ?>
-                </span>
-
+                <span><?php echo htmlspecialchars($request["phone"]); ?></span>
             </div>
 
-
             <div class="detail">
-
                 <strong>Address</strong>
-
-                <span>
-                    <?php
-                    echo nl2br(htmlspecialchars($request["address"]));
-                    ?>
-                </span>
-
+                <span><?php echo nl2br(htmlspecialchars($request["address"])); ?></span>
             </div>
 
         </div>
@@ -710,3 +641,4 @@ if ($species === "cat") {
 
 </body>
 </html>
+
