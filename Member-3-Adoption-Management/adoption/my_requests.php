@@ -4,7 +4,7 @@ session_start();
 require_once __DIR__ . "/../config/database.php";
 
 if (!isset($_SESSION["user_id"])) {
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -53,7 +53,15 @@ function statusClass($status) {
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#eaf5ee;color:#234b38}
+
+body{
+    background:#eaf5ee;
+    color:#234b38;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
 nav{background:#176b4a;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
 .logo{color:white;font-size:25px;font-weight:bold;text-decoration:none}
 nav ul{display:flex;list-style:none;gap:25px;flex-wrap:wrap}
@@ -81,7 +89,15 @@ nav ul a:hover{color:#b9efd0}
 .empty h2{color:#176b4a;margin-bottom:12px}
 .btn{display:inline-block;background:#176b4a;color:white;text-decoration:none;padding:12px 22px;border-radius:8px;margin-top:18px;font-weight:bold}
 .btn:hover{background:#104d35}
-footer{background:#176b4a;color:white;text-align:center;padding:22px}
+
+footer{
+    background:#176b4a;
+    color:white;
+    text-align:center;
+    padding:22px;
+    margin-top:auto;
+}
+
 @media(max-width:600px){nav{flex-direction:column}nav ul{justify-content:center;gap:15px}.heading h1{font-size:28px}.request-card{padding:18px}}
 </style>
 </head>
@@ -201,3 +217,4 @@ footer{background:#176b4a;color:white;text-align:center;padding:22px}
 
 </body>
 </html>
+
