@@ -656,7 +656,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
                     companion for your family.
                 </p>
 
-                <a href="adoption_form.php" class="card-link">
+                <a href="available_pets.php" class="card-link">
                     View Pets →
                 </a>
 
@@ -678,9 +678,19 @@ $isLoggedIn = isset($_SESSION["user_id"]);
                     why you want to welcome a pet into your home.
                 </p>
 
-                <a href="adoption_form.php" class="card-link">
-                    Apply Now →
-                </a>
+                <?php if ($isLoggedIn): ?>
+
+                    <a href="available_pets.php" class="card-link">
+                        Apply Now →
+                    </a>
+
+                <?php else: ?>
+
+                    <a href="../../login.php" class="card-link">
+                        Login to Apply →
+                    </a>
+
+                <?php endif; ?>
 
             </div>
 
@@ -700,9 +710,19 @@ $isLoggedIn = isset($_SESSION["user_id"]);
                     and follow their current status.
                 </p>
 
-                <a href="my_requests.php" class="card-link">
-                    Check Requests →
-                </a>
+                <?php if ($isLoggedIn): ?>
+
+                    <a href="my_requests.php" class="card-link">
+                        Check Requests →
+                    </a>
+
+                <?php else: ?>
+
+                    <a href="../../login.php" class="card-link">
+                        Login to View →
+                    </a>
+
+                <?php endif; ?>
 
             </div>
 
@@ -1088,5 +1108,4 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
 </body>
 </html>
-
 
