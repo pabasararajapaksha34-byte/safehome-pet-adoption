@@ -61,9 +61,13 @@ if (!$selectedPetExists) {
             font-family: Arial, sans-serif;
         }
 
+        /* Sticky Footer Layout */
         body {
             background: #eaf5ee;
             color: #234b38;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         nav {
@@ -257,6 +261,7 @@ if (!$selectedPetExists) {
             color: white;
             text-align: center;
             padding: 22px;
+            margin-top: auto;
         }
 
         @media (max-width: 600px) {
@@ -307,17 +312,13 @@ if (!$selectedPetExists) {
                 <a href="available_pets.php">Available Pets</a>
             </li>
 
-            <li>
-                <a href="my_requests.php">My Requests</a>
-            </li>
-
             <?php if ($isLoggedIn): ?>
                 <li>
-                    <a href="my_requests.php">My Account</a>
+                    <a href="my_requests.php">My Requests</a>
                 </li>
             <?php else: ?>
                 <li>
-                    <a href="../login.php">Login</a>
+                    <a href="../../login.php">Login</a>
                 </li>
             <?php endif; ?>
         </ul>
@@ -358,7 +359,7 @@ if (!$selectedPetExists) {
 
             <div class="button-group">
 
-                <a href="../login.php" class="btn btn-submit">
+                <a href="../../login.php" class="btn btn-submit">
                     Login to Continue
                 </a>
 
@@ -586,4 +587,6 @@ if (!$selectedPetExists) {
 
 </body>
 </html>
+
+
 
