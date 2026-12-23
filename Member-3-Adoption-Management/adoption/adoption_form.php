@@ -66,8 +66,6 @@ if (!$selectedPetExists) {
             color: #234b38;
         }
 
-        /* Navigation Bar */
-
         nav {
             background: #176b4a;
             padding: 18px 7%;
@@ -102,8 +100,6 @@ if (!$selectedPetExists) {
             color: #b9efd0;
         }
 
-        /* Page Heading */
-
         .page-heading {
             text-align: center;
             padding: 45px 20px 25px;
@@ -120,8 +116,6 @@ if (!$selectedPetExists) {
             font-size: 16px;
             line-height: 1.6;
         }
-
-        /* Form Container */
 
         .form-container {
             width: 90%;
@@ -144,8 +138,6 @@ if (!$selectedPetExists) {
             margin-bottom: 28px;
             line-height: 1.6;
         }
-
-        /* Form Fields */
 
         .form-group {
             margin-bottom: 22px;
@@ -183,11 +175,6 @@ if (!$selectedPetExists) {
             min-height: 120px;
         }
 
-        .form-group input[readonly] {
-            background: #eef5ef;
-            cursor: not-allowed;
-        }
-
         .required {
             color: #d9534f;
         }
@@ -199,8 +186,6 @@ if (!$selectedPetExists) {
             margin-top: 7px;
         }
 
-        /* Information Box */
-
         .info-box {
             background: #eaf5ee;
             border-left: 4px solid #176b4a;
@@ -211,8 +196,6 @@ if (!$selectedPetExists) {
             line-height: 1.6;
             font-size: 14px;
         }
-
-        /* Buttons */
 
         .button-group {
             display: flex;
@@ -269,16 +252,12 @@ if (!$selectedPetExists) {
             line-height: 1.7;
         }
 
-        /* Footer */
-
         footer {
             background: #176b4a;
             color: white;
             text-align: center;
             padding: 22px;
         }
-
-        /* Responsive Design */
 
         @media (max-width: 600px) {
             nav {
@@ -378,6 +357,7 @@ if (!$selectedPetExists) {
             </div>
 
             <div class="button-group">
+
                 <a href="../login.php" class="btn btn-submit">
                     Login to Continue
                 </a>
@@ -385,11 +365,13 @@ if (!$selectedPetExists) {
                 <a href="available_pets.php" class="btn btn-cancel">
                     Back to Pets
                 </a>
+
             </div>
 
         <?php elseif (count($pets) === 0): ?>
 
             <div class="empty-message">
+
                 <h3>No Available Pets</h3>
 
                 <p>
@@ -402,6 +384,7 @@ if (!$selectedPetExists) {
                 <a href="available_pets.php" class="btn btn-submit">
                     Back to Available Pets
                 </a>
+
             </div>
 
         <?php else: ?>
@@ -413,7 +396,8 @@ if (!$selectedPetExists) {
                 management team for review.
             </div>
 
-            <form action="submit_adoption.php" method="POST">
+            <!-- JavaScript connected form -->
+            <form id="adoptionForm" action="submit_adoption.php" method="POST">
 
                 <!-- Select Pet -->
 
@@ -439,13 +423,9 @@ if (!$selectedPetExists) {
                                     : "";
                                 ?>
                             >
-                                <?php
-                                echo htmlspecialchars($pet["name"]);
-                                ?>
+                                <?php echo htmlspecialchars($pet["name"]); ?>
                                 -
-                                <?php
-                                echo htmlspecialchars($pet["species"]);
-                                ?>
+                                <?php echo htmlspecialchars($pet["species"]); ?>
                                 (ID: <?php echo (int)$pet["pet_id"]; ?>)
                             </option>
 
@@ -556,6 +536,11 @@ if (!$selectedPetExists) {
                         required
                     ></textarea>
 
+                    <!-- Character counter for JavaScript -->
+                    <small id="reasonCounter" class="help-text">
+                        0 characters
+                    </small>
+
                 </div>
 
 
@@ -594,6 +579,10 @@ if (!$selectedPetExists) {
             All Rights Reserved.
         </p>
     </footer>
+
+
+    <!-- Connect adoption.js -->
+    <script src="adoption.js"></script>
 
 </body>
 </html>
