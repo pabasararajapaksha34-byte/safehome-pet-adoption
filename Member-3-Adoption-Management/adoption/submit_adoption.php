@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -7,7 +8,7 @@ require_once __DIR__ . "/../config/database.php";
     Check whether the user is logged in.
 */
 if (!isset($_SESSION["user_id"])) {
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -149,8 +150,6 @@ try {
 
     /*
         Check whether the selected pet is still available.
-        FOR UPDATE prevents another transaction from changing
-        this pet's status while this request is being submitted.
     */
     $petSql = "SELECT pet_id, status
                FROM Pets
