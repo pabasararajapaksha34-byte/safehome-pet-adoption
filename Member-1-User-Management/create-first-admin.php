@@ -1,91 +1,164 @@
 
 <?php
+
+// Enable error reporting during development
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+session_start();
+
 require_once "config/database.php";
 
 $message = "";
 $messageType = "";
 
+// CSRF token
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    // Prevent creating another first admin
-    $check = $conn->query(
-        "SELECT user_id FROM users WHERE role = 'admin' LIMIT 1"
-    );
+    // CSRF validation
+    if (
+        !isset($_POST["csrf_token"]) ||
+        !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
+    ) {
 
-    if ($check && $check->num_rows > 0) {
-
-        $message = "An admin account already exists!";
+        $message = "Invalid request. Please try again.";
         $messageType = "error";
 
     } else {
 
-        $name = trim($_POST["full_name"] ?? "");
+        $firstName = trim($_POST["first_name"] ?? "");
+        $lastName = trim($_POST["last_name"] ?? "");
         $email = trim($_POST["email"] ?? "");
         $phone = trim($_POST["phone"] ?? "");
         $password = $_POST["password"] ?? "";
+        $confirmPassword = $_POST["confirm_password"] ?? "";
+        $address = trim($_POST["address"] ?? "");
+        $city = trim($_POST["city"] ?? "");
 
-        if (
-            $name === "" ||
-            strlen($name) > 100 ||
-            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            strlen($email) > 100 ||
-            strlen($password) < 8
-        ) {
+        $fullName = $firstName . " " . $lastName;
 
-            $message = "Please enter valid details. Password needs 8 characters.";
-            $messageType = "error";
+        try {
 
-        } else {
-
-            $hashedPassword = password_hash(
-                $password,
-                PASSWORD_DEFAULT
+            // Check whether an admin already exists
+            $check = $conn->query(
+                "SELECT user_id FROM users
+                 WHERE role = 'admin'
+                 LIMIT 1"
             );
 
-            $role = "admin";
+            if ($check->num_rows > 0) {
 
-            $stmt = $conn->prepare(
-                "INSERT INTO users
-                (full_name, email, phone, password, role)
-                VALUES (?, ?, ?, ?, ?)"
-            );
+                $message = "An admin account already exists!";
+                $messageType = "error";
 
-            if ($stmt) {
+            } elseif (
+                $firstName === "" ||
+                $lastName === "" ||
+                $email === "" ||
+                $phone === "" ||
+                $password === "" ||
+                $confirmPassword === "" ||
+                $address === "" ||
+                $city === ""
+            ) {
 
-                $stmt->bind_param(
-                    "sssss",
-                    $name,
-                    $email,
-                    $phone,
-                    $hashedPassword,
-                    $role
-                );
+                $message = "Please fill in all fields.";
+                $messageType = "error";
 
-                if ($stmt->execute()) {
+            } elseif (
+                strlen($firstName) > 100 ||
+                strlen($lastName) > 100 ||
+                strlen($fullName) > 100 ||
+                strlen($email) > 100 ||
+                strlen($phone) > 20 ||
+                strlen($city) > 100
+            ) {
 
-                    $message = "First admin account created successfully!";
-                    $messageType = "success";
+                $message = "One or more fields are too long.";
+                $messageType = "error";
 
-                } else {
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-                    $message = "Unable to create admin account.";
-                    $messageType = "error";
+                $message = "Please enter a valid email address.";
+                $messageType = "error";
 
-                }
+            } elseif (strlen($password) < 8) {
 
-                $stmt->close();
+                $message = "Password must contain at least 8 characters.";
+                $messageType = "error";
+
+            } elseif ($password !== $confirmPassword) {
+
+                $message = "Passwords do not match!";
+                $messageType = "error";
 
             } else {
 
-                $message = "Unable to create admin account.";
-                $messageType = "error";
+                // Hash password
+                $hashedPassword = password_hash(
+                    $password,
+                    PASSWORD_DEFAULT
+                );
+
+                $role = "admin";
+
+                // Insert first admin
+                $stmt = $conn->prepare(
+                    "INSERT INTO users
+                    (full_name, email, phone, password, address, city, role)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)"
+                );
+
+                $stmt->bind_param(
+                    "sssssss",
+                    $fullName,
+                    $email,
+                    $phone,
+                    $hashedPassword,
+                    $address,
+                    $city,
+                    $role
+                );
+
+                $stmt->execute();
+
+                $stmt->close();
+
+                $message = "First admin account created successfully!";
+                $messageType = "success";
+
+                // Clear form after successful registration
+                $_POST = [];
+            }
+
+        } catch (mysqli_sql_exception $e) {
+
+            if ($e->getCode() == 1062) {
+
+                $message = "This email address is already registered.";
+
+            } else {
+
+                error_log("SafeHome Admin Registration Error: " . $e->getMessage());
+
+                $message = "Database error. Please check your database configuration and table columns.";
 
             }
+
+            $messageType = "error";
         }
     }
 }
 
 $conn->close();
+
 ?>
 
 <!DOCTYPE html>
@@ -93,224 +166,210 @@ $conn->close();
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Create First Admin - SafeHome</title>
+<title>Create First Admin - SafeHome</title>
 
-    <style>
+<style>
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
 
-        body {
-            background: #f5f9f7;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            color: #333;
-        }
+body {
+    background: #f5f9f7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: #333;
+}
 
-        /* Navigation */
+nav {
+    background: #176b50;
+    padding: 20px 8%;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 12px #00000015;
+}
 
-        nav {
-            background: #176b50;
-            padding: 20px 8%;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 3px 12px #00000015;
-        }
+nav h2 {
+    font-size: 26px;
+}
 
-        nav h2 {
-            font-size: 26px;
-        }
+nav span {
+    font-size: 14px;
+}
 
-        nav span {
-            font-size: 14px;
-        }
+.main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
 
-        /* Main Section */
+.form-card {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    padding: 40px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px #00000012;
+    border: 1px solid #e5eee9;
+}
 
-        .main {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-        }
+.form-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
 
-        /* Form Card */
+.form-header .icon {
+    font-size: 55px;
+    margin-bottom: 12px;
+}
 
-        .form-card {
-            background: white;
-            width: 100%;
-            max-width: 480px;
-            padding: 40px;
-            border-radius: 14px;
-            box-shadow: 0 5px 25px #00000012;
-            border: 1px solid #e5eee9;
-        }
+.form-header h1 {
+    color: #176b50;
+    font-size: 26px;
+    margin-bottom: 12px;
+}
 
-        .form-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+.form-header p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
 
-        .form-header .icon {
-            font-size: 55px;
-            margin-bottom: 12px;
-        }
+.form-group {
+    margin-bottom: 20px;
+}
 
-        .form-header h1 {
-            color: #176b50;
-            font-size: 26px;
-            margin-bottom: 12px;
-        }
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
 
-        .form-header p {
-            color: #777;
-            font-size: 14px;
-            line-height: 1.6;
-        }
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d5e3da;
+    border-radius: 7px;
+    outline: none;
+    font-size: 15px;
+    background: #fbfdfc;
+    transition: 0.3s;
+}
 
-        /* Form Fields */
+.form-group textarea {
+    min-height: 85px;
+    resize: vertical;
+}
 
-        .form-group {
-            margin-bottom: 20px;
-        }
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #176b50;
+    box-shadow: 0 0 0 3px #176b5015;
+}
 
-        .form-group label {
-            display: block;
-            margin-bottom: 9px;
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-        }
+.message {
+    padding: 14px;
+    border-radius: 7px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.5;
+}
 
-        .form-group input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #d5e3da;
-            border-radius: 7px;
-            outline: none;
-            font-size: 15px;
-            background: #fbfdfc;
-            transition: 0.3s;
-        }
+.success {
+    background: #e3f3eb;
+    color: #176b50;
+}
 
-        .form-group input:focus {
-            border-color: #176b50;
-            box-shadow: 0 0 0 3px #176b5015;
-        }
+.error {
+    background: #fdebea;
+    color: #c0392b;
+}
 
-        /* Message */
+.create-btn {
+    width: 100%;
+    padding: 15px;
+    background: #176b50;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
 
-        .message {
-            padding: 14px;
-            border-radius: 7px;
-            margin-bottom: 22px;
-            font-size: 14px;
-            text-align: center;
-            line-height: 1.5;
-        }
+.create-btn:hover {
+    background: #10543e;
+    transform: translateY(-2px);
+}
 
-        .success {
-            background: #e3f3eb;
-            color: #176b50;
-        }
+.back-btn {
+    display: block;
+    text-align: center;
+    margin-top: 23px;
+    color: #176b50;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
 
-        .error {
-            background: #fdebea;
-            color: #c0392b;
-        }
+.back-btn:hover {
+    color: #10543e;
+}
 
-        /* Create Button */
+footer {
+    background: #176b50;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: auto;
+}
 
-        .create-btn {
-            width: 100%;
-            padding: 15px;
-            background: #176b50;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
+footer p {
+    font-size: 14px;
+}
 
-        .create-btn:hover {
-            background: #10543e;
-            transform: translateY(-2px);
-        }
+@media(max-width: 500px) {
 
-        /* Back Button */
+    nav {
+        padding: 18px 20px;
+    }
 
-        .back-btn {
-            display: block;
-            text-align: center;
-            margin-top: 23px;
-            color: #176b50;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-        }
+    nav h2 {
+        font-size: 22px;
+    }
 
-        .back-btn:hover {
-            color: #10543e;
-        }
+    .form-card {
+        padding: 30px 22px;
+    }
 
-        /* Footer */
+    .form-header h1 {
+        font-size: 23px;
+    }
 
-        footer {
-            background: #176b50;
-            color: white;
-            text-align: center;
-            padding: 22px;
-            margin-top: auto;
-        }
+}
 
-        footer p {
-            font-size: 14px;
-        }
-
-        /* Responsive */
-
-        @media(max-width: 500px) {
-
-            nav {
-                padding: 18px 20px;
-            }
-
-            nav h2 {
-                font-size: 22px;
-            }
-
-            .form-card {
-                padding: 30px 22px;
-            }
-
-            .form-header h1 {
-                font-size: 23px;
-            }
-
-        }
-
-    </style>
+</style>
 
 </head>
 
 <body>
-
-<!-- Navigation -->
 
 <nav>
 
@@ -320,14 +379,9 @@ $conn->close();
 
 </nav>
 
-
-<!-- Main Section -->
-
 <div class="main">
 
     <div class="form-card">
-
-        <!-- Header -->
 
         <div class="form-header">
 
@@ -342,9 +396,6 @@ $conn->close();
 
         </div>
 
-
-        <!-- Message -->
-
         <?php if ($message !== ""): ?>
 
             <div class="message <?php echo $messageType; ?>">
@@ -353,31 +404,45 @@ $conn->close();
 
         <?php endif; ?>
 
-
-        <!-- Form -->
-
         <form method="POST">
 
-            <!-- Full Name -->
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>"
+            >
 
             <div class="form-group">
 
-                <label for="full_name">Full Name</label>
+                <label for="first_name">First Name</label>
 
                 <input
                     type="text"
-                    id="full_name"
-                    name="full_name"
-                    placeholder="Enter your full name"
+                    id="first_name"
+                    name="first_name"
+                    placeholder="Enter your first name"
                     maxlength="100"
-                    value="<?php echo htmlspecialchars($_POST["full_name"] ?? ""); ?>"
+                    value="<?php echo htmlspecialchars($_POST["first_name"] ?? ""); ?>"
                     required
                 >
 
             </div>
 
+            <div class="form-group">
 
-            <!-- Email -->
+                <label for="last_name">Last Name</label>
+
+                <input
+                    type="text"
+                    id="last_name"
+                    name="last_name"
+                    placeholder="Enter your last name"
+                    maxlength="100"
+                    value="<?php echo htmlspecialchars($_POST["last_name"] ?? ""); ?>"
+                    required
+                >
+
+            </div>
 
             <div class="form-group">
 
@@ -395,27 +460,50 @@ $conn->close();
 
             </div>
 
-
-            <!-- Phone -->
-
             <div class="form-group">
 
                 <label for="phone">Phone Number</label>
 
                 <input
-                    type="text"
+                    type="tel"
                     id="phone"
                     name="phone"
                     placeholder="Enter phone number"
-                    maxlength="15"
+                    maxlength="20"
                     value="<?php echo htmlspecialchars($_POST["phone"] ?? ""); ?>"
                     required
                 >
 
             </div>
 
+            <div class="form-group">
 
-            <!-- Password -->
+                <label for="address">Address</label>
+
+                <textarea
+                    id="address"
+                    name="address"
+                    placeholder="Enter your address"
+                    required
+                ><?php echo htmlspecialchars($_POST["address"] ?? ""); ?></textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="city">City</label>
+
+                <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    placeholder="Enter your city"
+                    maxlength="100"
+                    value="<?php echo htmlspecialchars($_POST["city"] ?? ""); ?>"
+                    required
+                >
+
+            </div>
 
             <div class="form-group">
 
@@ -432,8 +520,20 @@ $conn->close();
 
             </div>
 
+            <div class="form-group">
 
-            <!-- Submit -->
+                <label for="confirm_password">Confirm Password</label>
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Re-enter your password"
+                    minlength="8"
+                    required
+                >
+
+            </div>
 
             <button type="submit" class="create-btn">
                 + Create First Admin
@@ -441,19 +541,13 @@ $conn->close();
 
         </form>
 
-
-        <!-- Back -->
-
-        <a href="javascript:history.back()" class="back-btn">
-            ← Go Back
+        <a href="../index.php" class="back-btn">
+            ← Back to Home
         </a>
 
     </div>
 
 </div>
-
-
-<!-- Footer -->
 
 <footer>
 

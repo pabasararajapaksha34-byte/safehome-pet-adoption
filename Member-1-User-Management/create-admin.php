@@ -22,9 +22,15 @@ $messageType = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $name = trim($_POST["full_name"] ?? "");
+    $firstName = trim($_POST["first_name"] ?? "");
+    $lastName = trim($_POST["last_name"] ?? "");
+    $name = $firstName . " " . $lastName;
+
     $email = trim($_POST["email"] ?? "");
     $phone = trim($_POST["phone"] ?? "");
+    $address = trim($_POST["address"] ?? "");
+    $city = trim($_POST["city"] ?? "");
+
     $password = $_POST["password"] ?? "";
     $confirm = $_POST["confirm_password"] ?? "";
     $csrfToken = $_POST["csrf_token"] ?? "";
@@ -32,15 +38,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!hash_equals($_SESSION["csrf_token"], $csrfToken)) {
         $message = "Invalid request!";
     }
-    elseif ($name === "" || strlen($name) > 100) {
-        $message = "Please enter a valid name!";
+    elseif (
+        $firstName === "" ||
+        $lastName === "" ||
+        strlen($name) > 100
+    ) {
+        $message = "Please enter a valid first name and last name!";
     }
-    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) ||
-            strlen($email) > 100) {
+    elseif (
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        strlen($email) > 100
+    ) {
         $message = "Please enter a valid email!";
     }
     elseif (!preg_match("/^[0-9+\-\s]{7,15}$/", $phone)) {
         $message = "Please enter a valid phone number!";
+    }
+    elseif ($address === "") {
+        $message = "Please enter an address!";
+    }
+    elseif (strlen($city) > 100 || $city === "") {
+        $message = "Please enter a valid city!";
     }
     elseif (strlen($password) < 8) {
         $message = "Password must contain at least 8 characters!";
@@ -78,22 +96,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 $stmt = $conn->prepare(
                     "INSERT INTO users
-                    (full_name, email, phone, password, role)
-                    VALUES (?, ?, ?, ?, ?)"
+                    (full_name, email, phone, password, address, city, role)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)"
                 );
 
                 if ($stmt) {
 
                     $stmt->bind_param(
-                        "sssss",
+                        "sssssss",
                         $name,
                         $email,
                         $phone,
                         $hashedPassword,
+                        $address,
+                        $city,
                         $role
                     );
 
                     if ($stmt->execute()) {
+
+                        $stmt->close();
+                        $check->close();
 
                         header("Location: create-admin.php?success=1");
                         exit();
@@ -233,7 +256,8 @@ $conn->close();
             color: #333;
         }
 
-        .form-group input {
+        .form-group input,
+        .form-group textarea {
             width: 100%;
             padding: 14px;
             border: 1px solid #d5e3da;
@@ -244,7 +268,13 @@ $conn->close();
             transition: 0.3s;
         }
 
-        .form-group input:focus {
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
             border-color: #176b50;
             box-shadow: 0 0 0 3px #176b5015;
         }
@@ -359,7 +389,6 @@ $conn->close();
 
 </nav>
 
-
 <!-- Main Section -->
 
 <div class="main">
@@ -381,7 +410,6 @@ $conn->close();
 
         </div>
 
-
         <!-- Message -->
 
         <?php if ($message !== ""): ?>
@@ -392,7 +420,6 @@ $conn->close();
 
         <?php endif; ?>
 
-
         <!-- Create Admin Form -->
 
         <form method="POST">
@@ -401,25 +428,41 @@ $conn->close();
                    name="csrf_token"
                    value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
 
-
-            <!-- Full Name -->
+            <!-- First Name -->
 
             <div class="form-group">
 
-                <label for="full_name">Full Name</label>
+                <label for="first_name">First Name</label>
 
                 <input
                     type="text"
-                    id="full_name"
-                    name="full_name"
-                    placeholder="Enter full name"
-                    maxlength="100"
-                    value="<?php echo htmlspecialchars($_POST["full_name"] ?? ""); ?>"
+                    id="first_name"
+                    name="first_name"
+                    placeholder="Enter first name"
+                    maxlength="50"
+                    value="<?php echo htmlspecialchars($_POST["first_name"] ?? ""); ?>"
                     required
                 >
 
             </div>
 
+            <!-- Last Name -->
+
+            <div class="form-group">
+
+                <label for="last_name">Last Name</label>
+
+                <input
+                    type="text"
+                    id="last_name"
+                    name="last_name"
+                    placeholder="Enter last name"
+                    maxlength="50"
+                    value="<?php echo htmlspecialchars($_POST["last_name"] ?? ""); ?>"
+                    required
+                >
+
+            </div>
 
             <!-- Email -->
 
@@ -439,7 +482,6 @@ $conn->close();
 
             </div>
 
-
             <!-- Phone -->
 
             <div class="form-group">
@@ -458,6 +500,38 @@ $conn->close();
 
             </div>
 
+            <!-- Address -->
+
+            <div class="form-group">
+
+                <label for="address">Address</label>
+
+                <textarea
+                    id="address"
+                    name="address"
+                    placeholder="Enter address"
+                    required
+                ><?php echo htmlspecialchars($_POST["address"] ?? ""); ?></textarea>
+
+            </div>
+
+            <!-- City -->
+
+            <div class="form-group">
+
+                <label for="city">City</label>
+
+                <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    placeholder="Enter city"
+                    maxlength="100"
+                    value="<?php echo htmlspecialchars($_POST["city"] ?? ""); ?>"
+                    required
+                >
+
+            </div>
 
             <!-- Password -->
 
@@ -476,7 +550,6 @@ $conn->close();
 
             </div>
 
-
             <!-- Confirm Password -->
 
             <div class="form-group">
@@ -493,7 +566,6 @@ $conn->close();
 
             </div>
 
-
             <!-- Submit -->
 
             <button type="submit" class="create-btn">
@@ -501,7 +573,6 @@ $conn->close();
             </button>
 
         </form>
-
 
         <!-- Dashboard Link -->
 
@@ -512,7 +583,6 @@ $conn->close();
     </div>
 
 </div>
-
 
 <!-- Footer -->
 

@@ -1,3 +1,4 @@
+
 <?php
 require_once "config/database.php";
 
@@ -6,13 +7,19 @@ $success = false;
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $name = trim($_POST["name"]);
+    $firstName = trim($_POST["first_name"]);
+    $lastName = trim($_POST["last_name"]);
+    $name = $firstName . " " . $lastName;
+
     $email = trim($_POST["email"]);
     $phone = trim($_POST["phone"]);
     $password = $_POST["password"];
     $confirm = $_POST["confirm_password"];
+    $address = trim($_POST["address"]);
+    $city = trim($_POST["city"]);
 
     if ($password !== $confirm) {
+
         $message = "Passwords do not match!";
 
     } else {
@@ -20,16 +27,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt = $conn->prepare(
-            "INSERT INTO users (full_name, email, phone, password)
-             VALUES (?, ?, ?, ?)"
+            "INSERT INTO users
+            (full_name, email, phone, password, address, city)
+            VALUES (?, ?, ?, ?, ?, ?)"
         );
 
         $stmt->bind_param(
-            "ssss",
+            "ssssss",
             $name,
             $email,
             $phone,
-            $hashedPassword
+            $hashedPassword,
+            $address,
+            $city
         );
 
         if ($stmt->execute()) {
@@ -107,7 +117,7 @@ body {
 
 .register-container {
     width: 90%;
-    max-width: 450px;
+    max-width: 650px;
     background-color: white;
     margin: 20px auto 40px;
     padding: 35px;
@@ -127,20 +137,55 @@ body {
     margin-bottom: 25px;
 }
 
-/* Input Fields */
+/* Form Layout */
 
-input {
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+input,
+textarea {
     width: 100%;
     padding: 13px;
-    margin-bottom: 17px;
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 14px;
     outline: none;
+    font-family: Arial, sans-serif;
 }
 
-input:focus {
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+input:focus,
+textarea:focus {
     border-color: #075b3b;
+}
+
+/* Required Fields */
+
+.required-note {
+    text-align: left;
+    color: #666;
+    font-size: 13px;
+    margin: 5px 0 20px;
 }
 
 /* Create Account Button */
@@ -214,6 +259,10 @@ input:focus {
         font-size: 25px;
     }
 
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
 }
 
 </style>
@@ -242,43 +291,92 @@ input:focus {
 
 <div class="register-container">
 
-    <h2>Create Account</h2>
+    <h2>SafeHome Account</h2>
 
     <p class="description">
-        Join SafeHome and help protect animals.
+        Create your SafeHome account and join our community.
     </p>
 
     <form method="POST">
 
-        <input
-        type="text"
-        name="name"
-        placeholder="Full Name"
-        required>
+        <div class="form-row">
 
-        <input
-        type="email"
-        name="email"
-        placeholder="Email Address"
-        required>
+            <div class="form-group">
+                <label>First Name *</label>
+                <input
+                    type="text"
+                    name="first_name"
+                    placeholder="First name"
+                    required>
+            </div>
 
-        <input
-        type="tel"
-        name="phone"
-        placeholder="Phone Number"
-        required>
+            <div class="form-group">
+                <label>Last Name *</label>
+                <input
+                    type="text"
+                    name="last_name"
+                    placeholder="Last name"
+                    required>
+            </div>
 
-        <input
-        type="password"
-        name="password"
-        placeholder="Password"
-        required>
+        </div>
 
-        <input
-        type="password"
-        name="confirm_password"
-        placeholder="Confirm Password"
-        required>
+        <div class="form-group">
+            <label>Email Address *</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="example@gmail.com"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number *</label>
+            <input
+                type="tel"
+                name="phone"
+                placeholder="07XXXXXXXX"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label>Password *</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Create password"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password *</label>
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Confirm password"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label>Address *</label>
+            <textarea
+                name="address"
+                placeholder="Enter your address"
+                required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>City *</label>
+            <input
+                type="text"
+                name="city"
+                placeholder="Enter your city"
+                required>
+        </div>
+
+        <p class="required-note">
+            * Required fields
+        </p>
 
         <button type="submit" class="register-btn">
             Create Account
@@ -308,7 +406,7 @@ input:focus {
 
 <div class="footer">
 
-    <p>©️ 2026 SafeHome | Protecting Every Paw</p>
+    <p>© 2026 SafeHome | Protecting Every Paw</p>
 
 </div>
 

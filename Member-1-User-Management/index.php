@@ -85,31 +85,6 @@ session_start();
             margin-bottom: 8px;
         }
 
-        .buttons {
-            margin-top: 30px;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .buttons a {
-            display: inline-block;
-            background: #176b50;
-            color: white;
-            text-decoration: none;
-            padding: 13px 25px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .buttons a:hover {
-            background: #10533e;
-            transform: translateY(-2px);
-        }
-
         /* Features Section */
         .features {
             padding: 55px 7%;
@@ -239,8 +214,6 @@ session_start();
         <nav>
             <a href="../index.php">Main Home</a>
             <a href="index.php">User Management</a>
-            <a href="login.php">Login</a>
-            <a href="register.php">Register</a>
         </nav>
     </header>
 
@@ -254,11 +227,6 @@ session_start();
             Manage your account and become a part of protecting animals.
         </p>
 
-        <div class="buttons">
-            <a href="login.php">Login</a>
-            <a href="register.php">Create Account</a>
-        </div>
-
     </section>
 
     <section class="features">
@@ -267,15 +235,7 @@ session_start();
 
         <div class="cards">
 
-            <div class="card">
-                <h3>Login</h3>
-
-                <p>
-                    Access your SafeHome account.
-                </p>
-
-                <a href="login.php">Login Now</a>
-            </div>
+            <!-- Register Card - First -->
 
             <div class="card">
                 <h3>Register</h3>
@@ -287,15 +247,33 @@ session_start();
                 <a href="register.php">Register Now</a>
             </div>
 
+            <!-- Login Card - Second -->
+
             <div class="card">
-                <h3>My Profile</h3>
+                <h3>Login</h3>
 
                 <p>
-                    View and update your account details.
+                    Access your SafeHome account.
                 </p>
 
-                <a href="profile.php">View Profile</a>
+                <a href="login.php">Login Now</a>
             </div>
+
+            <!-- My Profile Card - Only for logged-in users -->
+
+            <?php if (isset($_SESSION["user_id"])) { ?>
+
+                <div class="card">
+                    <h3>My Profile</h3>
+
+                    <p>
+                        View and update your account details.
+                    </p>
+
+                    <a href="profile.php">View Profile</a>
+                </div>
+
+            <?php } ?>
 
         </div>
 

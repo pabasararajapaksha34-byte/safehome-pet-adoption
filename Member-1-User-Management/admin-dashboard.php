@@ -60,7 +60,9 @@ if (!$result) {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -99,13 +101,17 @@ if (!$result) {
         .nav-right {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 20px;
         }
 
         .nav-right a {
             color: white;
             text-decoration: none;
             font-size: 14px;
+        }
+
+        .nav-right a:hover {
+            text-decoration: underline;
         }
 
         /* Main Container */
@@ -188,31 +194,68 @@ if (!$result) {
             margin-bottom: 12px;
         }
 
-        /* Message */
+        /* Dashboard Sections */
 
-        .message {
-            background: #e3f3eb;
-            color: #176b50;
-            padding: 15px 20px;
-            border-radius: 7px;
-            margin-bottom: 25px;
-            font-weight: bold;
+        .dashboard-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000010;
+            margin-bottom: 20px;
+            overflow: hidden;
         }
 
-        /* Section Header */
+        /* Section Toggle Button */
 
-        .section-header {
+        .section-toggle {
+            width: 100%;
+            background: white;
+            border: none;
+            padding: 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
-        .section-header h2 {
+        .section-toggle:hover {
+            background: #f3faf6;
+        }
+
+        .section-toggle h2 {
             color: #176b50;
             font-size: 23px;
+        }
+
+        .section-description {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        .toggle-icon {
+            font-size: 22px;
+            color: #176b50;
+            transition: transform 0.3s;
+            margin-left: 15px;
+        }
+
+        .section-toggle[aria-expanded="true"] .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Section Content */
+
+        .section-content {
+            display: none;
+            padding: 0 25px 25px;
+            border-top: 1px solid #e8f0eb;
+        }
+
+        .section-content.active {
+            display: block;
         }
 
         .create-btn {
@@ -225,19 +268,29 @@ if (!$result) {
             font-size: 14px;
             font-weight: bold;
             transition: 0.3s;
+            margin-bottom: 20px;
         }
 
         .create-btn:hover {
             background: #10543e;
         }
 
+        /* Message */
+
+        .message {
+            background: #e3f3eb;
+            color: #176b50;
+            padding: 15px 20px;
+            border-radius: 7px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
         /* Table */
 
         .table-container {
             background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px #00000010;
+            border-radius: 8px;
             overflow-x: auto;
         }
 
@@ -308,6 +361,33 @@ if (!$result) {
             font-weight: bold;
         }
 
+        /* Future Sections */
+
+        .coming-soon {
+            background: #f8fcf9;
+            border: 1px dashed #b8d6c5;
+            border-radius: 9px;
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        .coming-soon .icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .coming-soon h3 {
+            color: #176b50;
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .coming-soon p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
         /* Logout */
 
         .logout-btn {
@@ -317,7 +397,7 @@ if (!$result) {
             text-decoration: none;
             padding: 12px 25px;
             border-radius: 6px;
-            margin-top: 25px;
+            margin-top: 15px;
             font-weight: bold;
         }
 
@@ -345,6 +425,11 @@ if (!$result) {
                 text-align: center;
             }
 
+            .nav-right {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
             .main {
                 padding: 25px 15px;
             }
@@ -365,17 +450,26 @@ if (!$result) {
                 width: 100%;
             }
 
-            .section-header {
-                align-items: flex-start;
-                flex-direction: column;
+            .section-toggle {
+                padding: 20px;
+            }
+
+            .section-toggle h2 {
+                font-size: 19px;
+            }
+
+            .section-content {
+                padding: 0 20px 20px;
             }
 
             .table-container {
-                padding: 12px;
+                padding: 5px;
             }
+
         }
 
     </style>
+
 </head>
 
 <body>
@@ -388,6 +482,9 @@ if (!$result) {
 
     <div class="nav-right">
         <span>Admin Panel</span>
+        <a href="../index.php">Home</a>
+        <a href="admin-profile.php">My Profile</a>
+        <a href="logout.php">Logout</a>
     </div>
 
 </nav>
@@ -411,11 +508,12 @@ if (!$result) {
 
         <p>
             Welcome,
-            <?php echo htmlspecialchars($_SESSION["full_name"]); ?>!
+            <?php echo htmlspecialchars($_SESSION["full_name"] ?? "Admin"); ?>!
         </p>
 
         <p>
-            Manage users and monitor your SafeHome system.
+            Manage users, monitor pets and oversee adoption activities
+            in the SafeHome system.
         </p>
 
     </div>
@@ -431,10 +529,9 @@ if (!$result) {
 
             <h3>Total Users</h3>
 
-            <h2><?php echo $totalUsers; ?></h2>
+            <h2><?php echo (int)$totalUsers; ?></h2>
 
         </div>
-
 
         <div class="stat-card">
 
@@ -442,7 +539,7 @@ if (!$result) {
 
             <h3>Total Admins</h3>
 
-            <h2><?php echo $totalAdmins; ?></h2>
+            <h2><?php echo (int)$totalAdmins; ?></h2>
 
         </div>
 
@@ -460,129 +557,244 @@ if (!$result) {
     <?php endif; ?>
 
 
-    <!-- Accounts Section -->
+    <!-- SECTION 1: USER MANAGEMENT -->
 
-    <div class="section-header">
+    <section class="dashboard-section" id="user-management">
 
-        <h2>Registered Accounts</h2>
+        <button
+            type="button"
+            class="section-toggle"
+            aria-expanded="false"
+            aria-controls="user-content"
+            onclick="toggleSection('user-content', this)">
 
-        <a href="create-admin.php" class="create-btn">
-            + Create New Admin
-        </a>
+            <div>
 
-    </div>
+                <h2>01. User Management</h2>
 
+                <p class="section-description">
+                    View and manage registered users and administrator accounts.
+                </p>
 
-    <!-- Accounts Table -->
+            </div>
 
-    <div class="table-container">
+            <span class="toggle-icon">⌄</span>
 
-        <table>
-
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Role</th>
-                <th>Created At</th>
-                <th>Action</th>
-            </tr>
+        </button>
 
 
-            <?php if ($result->num_rows > 0): ?>
+        <div class="section-content" id="user-content">
 
-                <?php while ($user = $result->fetch_assoc()): ?>
+            <a href="create-admin.php" class="create-btn">
+                + Create New Admin
+            </a>
+
+            <!-- User Accounts Table -->
+
+            <div class="table-container">
+
+                <table>
 
                     <tr>
-
-                        <td>
-                            <?php echo (int)$user["user_id"]; ?>
-                        </td>
-
-                        <td>
-                            <?php echo htmlspecialchars($user["full_name"]); ?>
-                        </td>
-
-                        <td>
-                            <?php echo htmlspecialchars($user["email"]); ?>
-                        </td>
-
-                        <td>
-                            <?php echo htmlspecialchars($user["phone"]); ?>
-                        </td>
-
-                        <td>
-
-                            <?php if ($user["role"] === "user"): ?>
-
-                                <span class="role user-role">
-                                    User
-                                </span>
-
-                            <?php else: ?>
-
-                                <span class="role admin-role">
-                                    Admin
-                                </span>
-
-                            <?php endif; ?>
-
-                        </td>
-
-                        <td>
-                            <?php echo htmlspecialchars($user["created_at"]); ?>
-                        </td>
-
-                        <td>
-
-                            <?php if ($user["role"] === "user"): ?>
-
-                                <form method="POST"
-                                    action="admin-delete-user.php"
-                                    onsubmit="return confirm('Are you sure you want to delete this user?');">
-
-                                    <input type="hidden"
-                                        name="csrf_token"
-                                        value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
-
-                                    <input type="hidden"
-                                        name="user_id"
-                                        value="<?php echo (int)$user["user_id"]; ?>">
-
-                                    <button type="submit" class="delete-btn">
-                                        Delete
-                                    </button>
-
-                                </form>
-
-                            <?php else: ?>
-
-                                <span class="admin-text">
-                                    Admin Account
-                                </span>
-
-                            <?php endif; ?>
-
-                        </td>
-
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Created At</th>
+                        <th>Action</th>
                     </tr>
 
-                <?php endwhile; ?>
 
-            <?php else: ?>
+                    <?php if ($result->num_rows > 0): ?>
 
-                <tr>
-                    <td colspan="7" style="text-align:center; padding:30px;">
-                        No registered accounts found.
-                    </td>
-                </tr>
+                        <?php while ($user = $result->fetch_assoc()): ?>
 
-            <?php endif; ?>
+                            <tr>
 
-        </table>
+                                <td>
+                                    <?php echo (int)$user["user_id"]; ?>
+                                </td>
 
-    </div>
+                                <td>
+                                    <?php echo htmlspecialchars($user["full_name"]); ?>
+                                </td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($user["email"]); ?>
+                                </td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($user["phone"]); ?>
+                                </td>
+
+                                <td>
+
+                                    <?php if ($user["role"] === "user"): ?>
+
+                                        <span class="role user-role">
+                                            User
+                                        </span>
+
+                                    <?php else: ?>
+
+                                        <span class="role admin-role">
+                                            Admin
+                                        </span>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($user["created_at"]); ?>
+                                </td>
+
+                                <td>
+
+                                    <?php if ($user["role"] === "user"): ?>
+
+                                        <form method="POST"
+                                            action="admin-delete-user.php"
+                                            onsubmit="return confirm('Are you sure you want to delete this user?');">
+
+                                            <input type="hidden"
+                                                name="csrf_token"
+                                                value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
+
+                                            <input type="hidden"
+                                                name="user_id"
+                                                value="<?php echo (int)$user["user_id"]; ?>">
+
+                                            <button type="submit" class="delete-btn">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    <?php else: ?>
+
+                                        <span class="admin-text">
+                                            Admin Account
+                                        </span>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endwhile; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="7" style="text-align:center; padding:30px;">
+                                No registered accounts found.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SECTION 2: PET MANAGEMENT -->
+
+    <section class="dashboard-section" id="pet-management">
+
+        <button
+            type="button"
+            class="section-toggle"
+            aria-expanded="false"
+            aria-controls="pet-content"
+            onclick="toggleSection('pet-content', this)">
+
+            <div>
+
+                <h2>02. Pet Management</h2>
+
+                <p class="section-description">
+                    View and manage pet information registered in SafeHome.
+                </p>
+
+            </div>
+
+            <span class="toggle-icon">⌄</span>
+
+        </button>
+
+
+        <div class="section-content" id="pet-content">
+
+            <div class="coming-soon">
+
+                <div class="icon">🐾</div>
+
+                <h3>Pet Management</h3>
+
+                <p>
+                    Pet details will be displayed here after integrating
+                    Member 2's Pet Management module.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SECTION 3: ADOPTION MANAGEMENT -->
+
+    <section class="dashboard-section" id="adoption-management">
+
+        <button
+            type="button"
+            class="section-toggle"
+            aria-expanded="false"
+            aria-controls="adoption-content"
+            onclick="toggleSection('adoption-content', this)">
+
+            <div>
+
+                <h2>03. Adoption Management</h2>
+
+                <p class="section-description">
+                    View and manage pet adoption records and requests.
+                </p>
+
+            </div>
+
+            <span class="toggle-icon">⌄</span>
+
+        </button>
+
+
+        <div class="section-content" id="adoption-content">
+
+            <div class="coming-soon">
+
+                <div class="icon">❤️</div>
+
+                <h3>Adoption Management</h3>
+
+                <p>
+                    Adoption details will be displayed here after integrating
+                    Member 3's Adoption Management module.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
 
 
     <!-- Logout -->
@@ -604,6 +816,45 @@ if (!$result) {
     </p>
 
 </footer>
+
+
+<!-- Accordion JavaScript -->
+
+<script>
+
+function toggleSection(sectionId, button) {
+
+    const selectedContent = document.getElementById(sectionId);
+
+    const allContents = document.querySelectorAll(".section-content");
+
+    const allButtons = document.querySelectorAll(".section-toggle");
+
+    // Check whether selected section is already open
+    const isAlreadyOpen = selectedContent.classList.contains("active");
+
+    // Close all sections
+    allContents.forEach(function(content) {
+        content.classList.remove("active");
+    });
+
+    // Reset all buttons
+    allButtons.forEach(function(btn) {
+        btn.setAttribute("aria-expanded", "false");
+    });
+
+    // Open selected section if it was previously closed
+    if (!isAlreadyOpen) {
+
+        selectedContent.classList.add("active");
+
+        button.setAttribute("aria-expanded", "true");
+
+    }
+
+}
+
+</script>
 
 
 </body>

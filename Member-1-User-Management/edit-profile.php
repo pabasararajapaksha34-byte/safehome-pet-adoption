@@ -18,9 +18,13 @@ $message_type = "";
 
 $user_id = $_SESSION["user_id"];
 
+// Get current user details
 $stmt = $conn->prepare(
-    "SELECT full_name, email, phone FROM users WHERE user_id = ?"
+    "SELECT full_name, email, phone, address, city
+     FROM users
+     WHERE user_id = ?"
 );
+
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 
@@ -34,7 +38,13 @@ if (!$user) {
     exit();
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// Separate existing full name into first and last name
+$nameParts = explode(" ", trim($user["full_name"]), 2);
+
+$firstName = $nameParts[0] ?? "";
+$lastName = $nameParts[1] ?? "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (
         !isset($_POST["csrf_token"]) ||
@@ -45,42 +55,99 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     } else {
 
-        $name = trim($_POST["name"] ?? "");
+        $firstName = trim($_POST["first_name"] ?? "");
+        $lastName = trim($_POST["last_name"] ?? "");
+        $email = trim($_POST["email"] ?? "");
         $phone = trim($_POST["phone"] ?? "");
+        $address = trim($_POST["address"] ?? "");
+        $city = trim($_POST["city"] ?? "");
 
-        if ($name === "" || $phone === "") {
+        $fullName = $firstName . " " . $lastName;
+
+        // Validation
+        if (
+            $firstName === "" ||
+            $lastName === "" ||
+            $email === "" ||
+            $phone === "" ||
+            $address === "" ||
+            $city === ""
+        ) {
             $message = "Please fill in all fields.";
             $message_type = "error";
 
-        } elseif (strlen($name) > 100 || strlen($phone) > 20) {
-            $message = "Name or phone number is too long.";
+        } elseif (
+            strlen($firstName) > 100 ||
+            strlen($lastName) > 100 ||
+            strlen($fullName) > 100 ||
+            strlen($email) > 100 ||
+            strlen($phone) > 20 ||
+            strlen($city) > 100
+        ) {
+            $message = "One or more fields are too long.";
+            $message_type = "error";
+
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = "Please enter a valid email address.";
             $message_type = "error";
 
         } else {
 
-            $stmt = $conn->prepare(
-                "UPDATE users SET full_name = ?, phone = ?
-                 WHERE user_id = ?"
-            );
+            try {
 
-            $stmt->bind_param("ssi", $name, $phone, $user_id);
+                $stmt = $conn->prepare(
+                    "UPDATE users
+                     SET full_name = ?,
+                         email = ?,
+                         phone = ?,
+                         address = ?,
+                         city = ?
+                     WHERE user_id = ?"
+                );
 
-            if ($stmt->execute()) {
+                $stmt->bind_param(
+                    "sssssi",
+                    $fullName,
+                    $email,
+                    $phone,
+                    $address,
+                    $city,
+                    $user_id
+                );
 
-                $_SESSION["full_name"] = $name;
+                if ($stmt->execute()) {
 
-                $message = "Profile updated successfully!";
-                $message_type = "success";
+                    // Update session details
+                    $_SESSION["full_name"] = $fullName;
+                    $_SESSION["email"] = $email;
 
-                $user["full_name"] = $name;
-                $user["phone"] = $phone;
+                    // Update displayed values
+                    $user["full_name"] = $fullName;
+                    $user["email"] = $email;
+                    $user["phone"] = $phone;
+                    $user["address"] = $address;
+                    $user["city"] = $city;
 
-            } else {
-                $message = "Profile update failed!";
+                    $message = "Profile updated successfully!";
+                    $message_type = "success";
+
+                } else {
+                    $message = "Profile update failed!";
+                    $message_type = "error";
+                }
+
+                $stmt->close();
+
+            } catch (mysqli_sql_exception $e) {
+
+                if ($e->getCode() == 1062) {
+                    $message = "This email address is already registered.";
+                } else {
+                    $message = "Something went wrong. Please try again.";
+                }
+
                 $message_type = "error";
             }
-
-            $stmt->close();
         }
     }
 }
@@ -120,7 +187,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             background: #176b50;
             color: white;
             padding: 11px 20px;
-            border: none;
             border-radius: 8px;
             text-decoration: none;
             font-size: 15px;
@@ -173,7 +239,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin-bottom: 8px;
         }
 
-        .form-group input {
+        .form-group input,
+        .form-group textarea {
             width: 100%;
             padding: 14px;
             border: 1px solid #ccc;
@@ -183,15 +250,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             transition: 0.3s;
         }
 
-        .form-group input:focus {
-            border-color: #176b50;
-            box-shadow: 0 0 0 3px rgba(23, 107, 80, 0.12);
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
         }
 
-        .form-group input:disabled {
-            background: #f0f0f0;
-            color: #777;
-            cursor: not-allowed;
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #176b50;
+            box-shadow: 0 0 0 3px rgba(23, 107, 80, 0.12);
         }
 
         .update-btn {
@@ -218,118 +285,3 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin-top: 18px;
             font-size: 14px;
         }
-
-        .success {
-            color: #176b50;
-            background: #e3f3eb;
-        }
-
-        .error {
-            color: #b42318;
-            background: #fdecec;
-        }
-
-        .profile-link {
-            display: inline-block;
-            margin-top: 22px;
-            color: #176b50;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .profile-link:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-            .back-btn {
-                position: static;
-                align-self: flex-start;
-                margin-bottom: 20px;
-            }
-
-            .profile-box {
-                padding: 30px 22px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <a href="profile.php" class="back-btn">← Back</a>
-
-    <div class="profile-box">
-
-        <div class="logo">🐾 SafeHome</div>
-
-        <h2>Edit My Profile</h2>
-
-        <p class="description">
-            Update your personal information below.
-        </p>
-
-        <form method="POST">
-
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>"
-            >
-
-            <div class="form-group">
-                <label>Full Name</label>
-
-                <input
-                    type="text"
-                    name="name"
-                    value="<?php echo htmlspecialchars($user["full_name"] ?? ""); ?>"
-                    placeholder="Enter your full name"
-                    maxlength="100"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label>Email Address</label>
-
-                <input
-                    type="email"
-                    value="<?php echo htmlspecialchars($user["email"] ?? ""); ?>"
-                    disabled
-                >
-            </div>
-
-            <div class="form-group">
-                <label>Phone Number</label>
-
-                <input
-                    type="text"
-                    name="phone"
-                    value="<?php echo htmlspecialchars($user["phone"] ?? ""); ?>"
-                    placeholder="Enter your phone number"
-                    maxlength="20"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="update-btn">
-                Update Profile
-            </button>
-
-        </form>
-
-        <?php if (!empty($message)): ?>
-            <p class="message <?php echo $message_type; ?>">
-                <?php echo htmlspecialchars($message); ?>
-            </p>
-        <?php endif; ?>
-
-        <a href="profile.php" class="profile-link">
-            Back to Profile
-        </a>
-
-    </div>
-
-</body>
-</html>

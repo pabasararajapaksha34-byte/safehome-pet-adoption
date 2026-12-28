@@ -137,8 +137,16 @@ $conn->close();
             font-size: 26px;
         }
 
-        nav span {
+        .nav-right a {
+            color: white;
+            text-decoration: none;
             font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .nav-right a:hover {
+            text-decoration: underline;
         }
 
         /* Main Section */
@@ -311,7 +319,9 @@ $conn->close();
 
     <h2>SafeHome 🐾</h2>
 
-    <span>Admin Panel</span>
+    <div class="nav-right">
+        <a href="../index.php">Home</a>
+    </div>
 
 </nav>
 

@@ -1,6 +1,18 @@
+
 <?php
 session_start();
 require_once "config/database.php";
+
+// If user is already logged in, redirect to dashboard.
+if (isset($_SESSION["user_id"])) {
+    header("Location: user-dashboard.php");
+    exit();
+}
+
+// Prevent browser from caching the login page.
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+header("Expires: 0");
 
 $message = "";
 
@@ -31,7 +43,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION["full_name"] = $user["full_name"];
             $_SESSION["email"] = $user["email"];
 
-            header("Location: profile.php");
+            // Redirect to user dashboard after successful login.
+            header("Location: user-dashboard.php");
             exit();
 
         } else {
@@ -50,10 +63,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html lang="en">
 
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>SafeHome | Login</title>
+
+<script>
+    // Handle Safari Back-Forward Cache.
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+            window.location.reload();
+        }
+
+    });
+</script>
 
 <style>
 
@@ -213,7 +238,7 @@ input:focus {
 
 <!-- Back Button -->
 
-<a href="index.php" class="back-btn">
+<a href="../index.php" class="back-btn">
     ← Back
 </a>
 
@@ -259,7 +284,7 @@ input:focus {
 
 <div class="footer">
 
-    <p>©️ 2026 SafeHome | Protecting Every Paw</p>
+    <p>© 2026 SafeHome | Protecting Every Paw</p>
 
 </div>
 
