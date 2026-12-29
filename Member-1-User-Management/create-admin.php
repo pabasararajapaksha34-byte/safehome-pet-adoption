@@ -163,6 +163,8 @@ $conn->close();
 
     <style>
 
+        /* General Reset */
+
         * {
             margin: 0;
             padding: 0;
@@ -170,28 +172,38 @@ $conn->close();
             font-family: Arial, sans-serif;
         }
 
+        html {
+            width: 100%;
+            scroll-behavior: smooth;
+        }
+
         body {
+            width: 100%;
             background: #f5f9f7;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             color: #333;
+            overflow-x: hidden;
         }
 
         /* Navigation */
 
         nav {
+            width: 100%;
             background: #176b50;
             padding: 20px 8%;
             color: white;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
             box-shadow: 0 3px 12px #00000015;
         }
 
         nav h2 {
-            font-size: 26px;
+            font-size: clamp(21px, 3vw, 26px);
         }
 
         nav span {
@@ -201,6 +213,7 @@ $conn->close();
         /* Main Section */
 
         .main {
+            width: 100%;
             flex: 1;
             display: flex;
             justify-content: center;
@@ -214,6 +227,7 @@ $conn->close();
             background: white;
             width: 100%;
             max-width: 520px;
+            min-width: 0;
             padding: 40px;
             border-radius: 14px;
             box-shadow: 0 5px 25px #00000012;
@@ -226,25 +240,27 @@ $conn->close();
         }
 
         .form-header .icon {
-            font-size: 50px;
+            font-size: clamp(40px, 6vw, 50px);
             margin-bottom: 12px;
         }
 
         .form-header h1 {
             color: #176b50;
-            font-size: 27px;
+            font-size: clamp(23px, 3vw, 27px);
             margin-bottom: 12px;
         }
 
         .form-header p {
             color: #777;
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.7;
+            overflow-wrap: break-word;
         }
 
         /* Form Fields */
 
         .form-group {
+            min-width: 0;
             margin-bottom: 20px;
         }
 
@@ -258,7 +274,9 @@ $conn->close();
 
         .form-group input,
         .form-group textarea {
+            display: block;
             width: 100%;
+            min-width: 0;
             padding: 14px;
             border: 1px solid #d5e3da;
             border-radius: 7px;
@@ -287,7 +305,8 @@ $conn->close();
             margin-bottom: 22px;
             font-size: 14px;
             text-align: center;
-            line-height: 1.5;
+            line-height: 1.6;
+            overflow-wrap: break-word;
         }
 
         .success {
@@ -330,6 +349,7 @@ $conn->close();
             text-decoration: none;
             font-size: 14px;
             font-weight: bold;
+            line-height: 1.6;
             transition: 0.3s;
         }
 
@@ -340,20 +360,41 @@ $conn->close();
         /* Footer */
 
         footer {
+            width: 100%;
             background: #176b50;
             color: white;
             text-align: center;
-            padding: 22px;
+            padding: 22px 15px;
             margin-top: auto;
         }
 
         footer p {
             font-size: 14px;
+            line-height: 1.6;
         }
 
-        /* Responsive */
+        /* Tablet */
 
-        @media(max-width: 550px) {
+        @media (max-width: 768px) {
+
+            nav {
+                padding: 20px 5%;
+            }
+
+            .main {
+                padding: 35px 20px;
+            }
+
+            .form-card {
+                max-width: 520px;
+                padding: 35px;
+            }
+
+        }
+
+        /* Mobile */
+
+        @media (max-width: 550px) {
 
             nav {
                 padding: 18px 20px;
@@ -363,12 +404,89 @@ $conn->close();
                 font-size: 22px;
             }
 
+            nav span {
+                font-size: 13px;
+            }
+
+            .main {
+                padding: 30px 15px;
+                align-items: flex-start;
+            }
+
             .form-card {
+                width: 100%;
                 padding: 30px 22px;
+                border-radius: 12px;
+            }
+
+            .form-header {
+                margin-bottom: 25px;
             }
 
             .form-header h1 {
                 font-size: 23px;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                font-size: 16px;
+                padding: 13px;
+            }
+
+            .create-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+        }
+
+        /* Small Mobile */
+
+        @media (max-width: 380px) {
+
+            nav {
+                padding: 16px 14px;
+            }
+
+            nav h2 {
+                font-size: 20px;
+            }
+
+            .main {
+                padding: 25px 12px;
+            }
+
+            .form-card {
+                padding: 25px 18px;
+            }
+
+            .form-header h1 {
+                font-size: 21px;
+            }
+
+            .form-header p {
+                font-size: 13px;
+            }
+
+            .dashboard-link {
+                font-size: 13px;
+            }
+
+            footer p {
+                font-size: 12px;
+            }
+
+        }
+
+        /* Reduced Motion */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
             }
 
         }
@@ -414,8 +532,8 @@ $conn->close();
 
         <?php if ($message !== ""): ?>
 
-            <div class="message <?php echo $messageType; ?>">
-                <?php echo htmlspecialchars($message); ?>
+            <div class="message <?= htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>">
+                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
             </div>
 
         <?php endif; ?>
@@ -426,7 +544,7 @@ $conn->close();
 
             <input type="hidden"
                    name="csrf_token"
-                   value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
+                   value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, 'UTF-8'); ?>">
 
             <!-- First Name -->
 
@@ -440,7 +558,7 @@ $conn->close();
                     name="first_name"
                     placeholder="Enter first name"
                     maxlength="50"
-                    value="<?php echo htmlspecialchars($_POST["first_name"] ?? ""); ?>"
+                    value="<?= htmlspecialchars($_POST["first_name"] ?? "", ENT_QUOTES, 'UTF-8'); ?>"
                     required
                 >
 
@@ -458,7 +576,7 @@ $conn->close();
                     name="last_name"
                     placeholder="Enter last name"
                     maxlength="50"
-                    value="<?php echo htmlspecialchars($_POST["last_name"] ?? ""); ?>"
+                    value="<?= htmlspecialchars($_POST["last_name"] ?? "", ENT_QUOTES, 'UTF-8'); ?>"
                     required
                 >
 
@@ -476,7 +594,7 @@ $conn->close();
                     name="email"
                     placeholder="Enter email address"
                     maxlength="100"
-                    value="<?php echo htmlspecialchars($_POST["email"] ?? ""); ?>"
+                    value="<?= htmlspecialchars($_POST["email"] ?? "", ENT_QUOTES, 'UTF-8'); ?>"
                     required
                 >
 
@@ -494,7 +612,7 @@ $conn->close();
                     name="phone"
                     placeholder="Enter phone number"
                     maxlength="15"
-                    value="<?php echo htmlspecialchars($_POST["phone"] ?? ""); ?>"
+                    value="<?= htmlspecialchars($_POST["phone"] ?? "", ENT_QUOTES, 'UTF-8'); ?>"
                     required
                 >
 
@@ -511,7 +629,7 @@ $conn->close();
                     name="address"
                     placeholder="Enter address"
                     required
-                ><?php echo htmlspecialchars($_POST["address"] ?? ""); ?></textarea>
+                ><?= htmlspecialchars($_POST["address"] ?? "", ENT_QUOTES, 'UTF-8'); ?></textarea>
 
             </div>
 
@@ -527,7 +645,7 @@ $conn->close();
                     name="city"
                     placeholder="Enter city"
                     maxlength="100"
-                    value="<?php echo htmlspecialchars($_POST["city"] ?? ""); ?>"
+                    value="<?= htmlspecialchars($_POST["city"] ?? "", ENT_QUOTES, 'UTF-8'); ?>"
                     required
                 >
 
@@ -577,7 +695,7 @@ $conn->close();
         <!-- Dashboard Link -->
 
         <a href="admin-dashboard.php" class="dashboard-link">
-            ← Back to Admin Dashboard
+            &larr; Back to Admin Dashboard
         </a>
 
     </div>
@@ -589,7 +707,7 @@ $conn->close();
 <footer>
 
     <p>
-        &copy; <?php echo date("Y"); ?>
+        &copy; <?= date("Y"); ?>
         SafeHome | Protecting Every Paw 🐾
     </p>
 

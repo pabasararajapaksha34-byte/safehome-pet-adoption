@@ -34,6 +34,7 @@ $stmt->bind_param("i", $userId);
 $stmt->execute();
 
 $admin = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
 if (!$admin) {
     session_destroy();
@@ -131,17 +132,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 );
 
                 $update->execute();
+                $update->close();
 
                 // Update session details
                 $_SESSION["full_name"] = $fullName;
                 $_SESSION["email"] = $email;
 
-                $firstName = $firstName;
-                $lastName = $lastName;
-
                 $message = "Profile updated successfully!";
                 $messageType = "success";
             }
+
+            $check->close();
 
         } catch (mysqli_sql_exception $e) {
             error_log($e->getMessage());
@@ -155,104 +156,248 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>SafeHome | Edit Admin Profile</title>
+    <meta charset="UTF-8">
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7f5;
-    color: #333;
-}
+    <title>SafeHome | Edit Admin Profile</title>
 
-.container {
-    max-width: 650px;
-    margin: 50px auto;
-    padding: 30px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-}
+    <style>
 
-h2 {
-    color: #198754;
-    margin-bottom: 25px;
-    text-align: center;
-}
+        /* General Reset */
 
-.form-group {
-    margin-bottom: 17px;
-}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
 
-label {
-    display: block;
-    margin-bottom: 7px;
-    font-weight: bold;
-}
+        html {
+            width: 100%;
+            scroll-behavior: smooth;
+        }
 
-input, textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
-}
+        body {
+            width: 100%;
+            min-height: 100vh;
+            background: #f4f7f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
 
-textarea {
-    resize: vertical;
-    min-height: 80px;
-}
+        /* Main Container */
 
-button {
-    width: 100%;
-    padding: 13px;
-    background: #198754;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 16px;
-    cursor: pointer;
-}
+        .container {
+            width: 90%;
+            max-width: 650px;
+            min-width: 0;
+            margin: 50px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
 
-button:hover {
-    background: #146c43;
-}
+        /* Heading */
 
-.message {
-    padding: 12px;
-    margin-bottom: 18px;
-    border-radius: 6px;
-    text-align: center;
-}
+        h2 {
+            color: #198754;
+            font-size: clamp(23px, 3vw, 28px);
+            margin-bottom: 25px;
+            text-align: center;
+        }
 
-.success {
-    background: #d1e7dd;
-    color: #0f5132;
-}
+        /* Form Fields */
 
-.error {
-    background: #f8d7da;
-    color: #842029;
-}
+        .form-group {
+            min-width: 0;
+            margin-bottom: 20px;
+        }
 
-.back-link {
-    display: block;
-    text-align: center;
-    margin-top: 20px;
-    color: #198754;
-    text-decoration: none;
-    font-weight: bold;
-}
-</style>
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            background: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.5;
+        }
+
+        /* Submit Button */
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        /* Messages */
+
+        .message {
+            padding: 13px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        /* Back Link */
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #198754;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1.6;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: #146c43;
+            text-decoration: underline;
+        }
+
+        /* Tablet */
+
+        @media (max-width: 768px) {
+
+            .container {
+                margin: 40px auto;
+                padding: 30px;
+            }
+
+        }
+
+        /* Mobile */
+
+        @media (max-width: 550px) {
+
+            .container {
+                width: 92%;
+                margin: 30px auto;
+                padding: 25px 20px;
+                border-radius: 10px;
+            }
+
+            h2 {
+                font-size: 23px;
+                margin-bottom: 22px;
+            }
+
+            .form-group {
+                margin-bottom: 17px;
+            }
+
+            input,
+            textarea {
+                font-size: 16px;
+                padding: 12px;
+            }
+
+            button {
+                padding: 13px;
+                font-size: 15px;
+            }
+
+        }
+
+        /* Small Mobile */
+
+        @media (max-width: 380px) {
+
+            .container {
+                width: 94%;
+                margin: 22px auto;
+                padding: 22px 16px;
+            }
+
+            h2 {
+                font-size: 21px;
+            }
+
+            label {
+                font-size: 13px;
+            }
+
+            .back-link {
+                font-size: 13px;
+            }
+
+        }
+
+        /* Reduced Motion */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
@@ -262,9 +407,11 @@ button:hover {
     <h2>Edit Admin Profile</h2>
 
     <?php if ($message !== ""): ?>
-        <div class="message <?= htmlspecialchars($messageType) ?>">
-            <?= htmlspecialchars($message) ?>
+
+        <div class="message <?= htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8') ?>">
+            <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
         </div>
+
     <?php endif; ?>
 
     <form method="POST">
@@ -272,70 +419,99 @@ button:hover {
         <input
             type="hidden"
             name="csrf_token"
-            value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>"
+            value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, 'UTF-8') ?>"
         >
 
         <div class="form-group">
-            <label>First Name</label>
+
+            <label for="first_name">First Name</label>
+
             <input
                 type="text"
+                id="first_name"
                 name="first_name"
-                value="<?= htmlspecialchars($firstName) ?>"
+                value="<?= htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8') ?>"
                 maxlength="50"
                 required
             >
+
         </div>
 
         <div class="form-group">
-            <label>Last Name</label>
+
+            <label for="last_name">Last Name</label>
+
             <input
                 type="text"
+                id="last_name"
                 name="last_name"
-                value="<?= htmlspecialchars($lastName) ?>"
+                value="<?= htmlspecialchars($lastName, ENT_QUOTES, 'UTF-8') ?>"
                 maxlength="50"
                 required
             >
+
         </div>
 
         <div class="form-group">
-            <label>Email</label>
+
+            <label for="email">Email</label>
+
             <input
                 type="email"
+                id="email"
                 name="email"
-                value="<?= htmlspecialchars($email) ?>"
+                value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
                 maxlength="100"
                 required
             >
+
         </div>
 
         <div class="form-group">
-            <label>Phone</label>
+
+            <label for="phone">Phone</label>
+
             <input
                 type="text"
+                id="phone"
                 name="phone"
-                value="<?= htmlspecialchars($phone) ?>"
+                value="<?= htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') ?>"
                 maxlength="15"
                 required
             >
+
         </div>
 
         <div class="form-group">
-            <label>Address</label>
-            <textarea name="address" required><?= htmlspecialchars($address) ?></textarea>
+
+            <label for="address">Address</label>
+
+            <textarea
+                id="address"
+                name="address"
+                required
+            ><?= htmlspecialchars($address, ENT_QUOTES, 'UTF-8') ?></textarea>
+
         </div>
 
         <div class="form-group">
-            <label>City</label>
+
+            <label for="city">City</label>
+
             <input
                 type="text"
+                id="city"
                 name="city"
-                value="<?= htmlspecialchars($city) ?>"
+                value="<?= htmlspecialchars($city, ENT_QUOTES, 'UTF-8') ?>"
                 maxlength="100"
                 required
             >
+
         </div>
 
-        <button type="submit">Update Profile</button>
+        <button type="submit">
+            Update Profile
+        </button>
 
     </form>
 
@@ -347,3 +523,7 @@ button:hover {
 
 </body>
 </html>
+
+<?php
+$conn->close();
+?>

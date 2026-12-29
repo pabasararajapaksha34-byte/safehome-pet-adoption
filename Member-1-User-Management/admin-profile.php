@@ -48,6 +48,8 @@ if (!$admin) {
 
     <style>
 
+        /* General Reset */
+
         * {
             margin: 0;
             padding: 0;
@@ -55,22 +57,37 @@ if (!$admin) {
             font-family: Arial, sans-serif;
         }
 
-        body {
-            background: #f5f9f7;
-            color: #333;
+        html {
+            width: 100%;
+            scroll-behavior: smooth;
         }
 
+        body {
+            width: 100%;
+            min-height: 100vh;
+            background: #f5f9f7;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+
         nav {
+            width: 100%;
             background: #176b50;
             color: white;
             padding: 20px 7%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         nav h2 {
-            font-size: 26px;
+            font-size: clamp(21px, 3vw, 26px);
         }
 
         nav a {
@@ -83,11 +100,17 @@ if (!$admin) {
             text-decoration: underline;
         }
 
+        /* Main Section */
+
         .main {
-            padding: 40px 7%;
+            width: 100%;
             max-width: 1000px;
-            margin: auto;
+            flex: 1;
+            padding: 40px 25px;
+            margin: 0 auto;
         }
+
+        /* Back Button */
 
         .back-btn {
             display: inline-block;
@@ -98,9 +121,19 @@ if (!$admin) {
             text-decoration: none;
             font-weight: bold;
             margin-bottom: 25px;
+            font-size: 14px;
+            transition: 0.3s;
         }
 
+        .back-btn:hover {
+            background: #d3ebdf;
+        }
+
+        /* Profile Card */
+
         .profile-card {
+            width: 100%;
+            min-width: 0;
             background: white;
             padding: 35px;
             border-radius: 12px;
@@ -127,20 +160,26 @@ if (!$admin) {
 
         .profile-header h1 {
             color: #176b50;
+            font-size: clamp(23px, 3vw, 28px);
             margin-bottom: 8px;
         }
 
         .profile-header p {
             color: #777;
+            font-size: 14px;
+            line-height: 1.6;
         }
+
+        /* Profile Details */
 
         .details {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
         }
 
         .detail-box {
+            min-width: 0;
             background: #f8fcf9;
             border: 1px solid #e3f3eb;
             padding: 18px;
@@ -158,8 +197,12 @@ if (!$admin) {
             color: #333;
             font-size: 15px;
             font-weight: bold;
+            line-height: 1.6;
             overflow-wrap: anywhere;
+            word-break: break-word;
         }
+
+        /* Action Buttons */
 
         .actions {
             display: flex;
@@ -175,6 +218,8 @@ if (!$admin) {
             text-decoration: none;
             font-weight: bold;
             font-size: 14px;
+            text-align: center;
+            transition: 0.3s;
         }
 
         .edit-btn {
@@ -189,33 +234,146 @@ if (!$admin) {
 
         .btn:hover {
             opacity: 0.85;
+            transform: translateY(-2px);
         }
 
+        /* Footer */
+
         footer {
+            width: 100%;
             background: #176b50;
             color: white;
             text-align: center;
-            padding: 22px;
-            margin-top: 50px;
+            padding: 22px 15px;
+            margin-top: auto;
         }
 
-        @media(max-width: 600px) {
+        footer p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Tablet */
+
+        @media (max-width: 768px) {
+
+            nav {
+                padding: 20px 5%;
+            }
+
+            .main {
+                padding: 35px 20px;
+            }
+
+            .profile-card {
+                padding: 30px;
+            }
+
+            .details {
+                gap: 15px;
+            }
+
+        }
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
 
             nav {
                 flex-direction: column;
-                gap: 15px;
+                justify-content: center;
+                text-align: center;
+                gap: 12px;
+                padding: 18px 15px;
+            }
+
+            nav h2 {
+                font-size: 23px;
             }
 
             .main {
                 padding: 25px 15px;
             }
 
+            .back-btn {
+                margin-bottom: 20px;
+            }
+
             .profile-card {
-                padding: 22px;
+                padding: 25px 20px;
+            }
+
+            .profile-header {
+                margin-bottom: 25px;
+            }
+
+            .profile-icon {
+                width: 75px;
+                height: 75px;
+                font-size: 34px;
             }
 
             .details {
                 grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .detail-box {
+                padding: 16px;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 25px;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 13px 15px;
+            }
+
+        }
+
+        /* Small Mobile */
+
+        @media (max-width: 380px) {
+
+            .main {
+                padding: 20px 12px;
+            }
+
+            .profile-card {
+                padding: 22px 15px;
+            }
+
+            .profile-header h1 {
+                font-size: 22px;
+            }
+
+            .profile-header p {
+                font-size: 13px;
+            }
+
+            .detail-box p {
+                font-size: 14px;
+            }
+
+            footer p {
+                font-size: 12px;
+            }
+
+        }
+
+        /* Reduced Motion */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
             }
 
         }
@@ -226,6 +384,8 @@ if (!$admin) {
 
 <body>
 
+<!-- Navigation -->
+
 <nav>
 
     <h2>SafeHome 🐾</h2>
@@ -234,11 +394,12 @@ if (!$admin) {
 
 </nav>
 
+<!-- Main Section -->
 
 <div class="main">
 
     <a href="admin-dashboard.php" class="back-btn">
-        ← Back to Dashboard
+        &larr; Back to Dashboard
     </a>
 
     <div class="profile-card">
@@ -253,6 +414,7 @@ if (!$admin) {
 
         </div>
 
+        <!-- Admin Details -->
 
         <div class="details">
 
@@ -293,6 +455,7 @@ if (!$admin) {
 
         </div>
 
+        <!-- Action Buttons -->
 
         <div class="actions">
 
@@ -310,6 +473,7 @@ if (!$admin) {
 
 </div>
 
+<!-- Footer -->
 
 <footer>
 

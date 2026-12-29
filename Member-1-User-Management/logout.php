@@ -1,8 +1,13 @@
+
 <?php
+
 session_start();
 
-// Identify the account type before destroying session
+// Identify account type before destroying session
 $isAdmin = (($_SESSION["role"] ?? "") === "admin");
+
+// Preserve selected language
+$selectedLanguage = $_SESSION["language"] ?? "en";
 
 // Clear all session data
 $_SESSION = [];
@@ -26,6 +31,11 @@ if (ini_get("session.use_cookies")) {
 // Destroy session
 session_destroy();
 
+// Start a new session to preserve language
+session_start();
+
+$_SESSION["language"] = $selectedLanguage;
+
 // Redirect according to account type
 if ($isAdmin) {
     header("Location: admin-login.php");
@@ -34,4 +44,5 @@ if ($isAdmin) {
 }
 
 exit();
+
 ?>

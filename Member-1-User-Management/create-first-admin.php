@@ -181,47 +181,82 @@ $conn->close();
     font-family: Arial, sans-serif;
 }
 
-body {
-    background: #f5f9f7;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    color: #333;
+html {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
 }
 
+body {
+    width: 100%;
+    min-height: 100vh;
+
+    background: #f5f9f7;
+
+    display: flex;
+    flex-direction: column;
+
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* Navigation */
+
 nav {
+    width: 100%;
+
     background: #176b50;
-    padding: 20px 8%;
+
+    padding: 20px clamp(20px, 8%, 100px);
+
     color: white;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    gap: 15px;
+    flex-wrap: wrap;
+
     box-shadow: 0 3px 12px #00000015;
 }
 
 nav h2 {
-    font-size: 26px;
+    font-size: clamp(21px, 3vw, 26px);
 }
 
 nav span {
     font-size: 14px;
 }
 
+/* Main section */
+
 .main {
+    width: 100%;
     flex: 1;
+
     display: flex;
     justify-content: center;
     align-items: center;
+
     padding: 40px 20px;
 }
 
+/* Form card */
+
 .form-card {
     background: white;
+
     width: 100%;
     max-width: 480px;
-    padding: 40px;
+    min-width: 0;
+
+    padding: clamp(22px, 5vw, 40px);
+
     border-radius: 14px;
+
     box-shadow: 0 5px 25px #00000012;
+
     border: 1px solid #e5eee9;
 }
 
@@ -231,49 +266,77 @@ nav span {
 }
 
 .form-header .icon {
-    font-size: 55px;
+    font-size: clamp(42px, 8vw, 55px);
     margin-bottom: 12px;
 }
 
 .form-header h1 {
     color: #176b50;
-    font-size: 26px;
+
+    font-size: clamp(21px, 4vw, 26px);
+
     margin-bottom: 12px;
+
+    overflow-wrap: anywhere;
 }
 
 .form-header p {
     color: #777;
+
     font-size: 14px;
     line-height: 1.6;
+
+    overflow-wrap: anywhere;
 }
 
+/* Form fields */
+
 .form-group {
+    width: 100%;
+    min-width: 0;
+
     margin-bottom: 20px;
 }
 
 .form-group label {
     display: block;
+
     margin-bottom: 9px;
+
     font-size: 14px;
     font-weight: bold;
+
     color: #333;
+
+    overflow-wrap: anywhere;
 }
 
 .form-group input,
 .form-group textarea {
+    display: block;
+
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
     padding: 14px;
+
     border: 1px solid #d5e3da;
     border-radius: 7px;
+
     outline: none;
+
     font-size: 15px;
+
     background: #fbfdfc;
+
     transition: 0.3s;
 }
 
 .form-group textarea {
     min-height: 85px;
     resize: vertical;
+    line-height: 1.5;
 }
 
 .form-group input:focus,
@@ -282,13 +345,20 @@ nav span {
     box-shadow: 0 0 0 3px #176b5015;
 }
 
+/* Messages */
+
 .message {
     padding: 14px;
+
     border-radius: 7px;
+
     margin-bottom: 22px;
+
     font-size: 14px;
     text-align: center;
     line-height: 1.5;
+
+    overflow-wrap: anywhere;
 }
 
 .success {
@@ -301,17 +371,27 @@ nav span {
     color: #c0392b;
 }
 
+/* Create button */
+
 .create-btn {
     width: 100%;
+    min-height: 48px;
+
     padding: 15px;
+
     background: #176b50;
     color: white;
+
     border: none;
     border-radius: 7px;
+
     font-size: 16px;
     font-weight: bold;
+
     cursor: pointer;
     transition: 0.3s;
+
+    overflow-wrap: anywhere;
 }
 
 .create-btn:hover {
@@ -319,48 +399,177 @@ nav span {
     transform: translateY(-2px);
 }
 
+/* Back button */
+
 .back-btn {
     display: block;
+
     text-align: center;
+
     margin-top: 23px;
+
     color: #176b50;
     text-decoration: none;
+
     font-size: 14px;
     font-weight: bold;
+
+    overflow-wrap: anywhere;
 }
 
 .back-btn:hover {
     color: #10543e;
 }
 
+/* Footer */
+
 footer {
+    width: 100%;
+
     background: #176b50;
     color: white;
+
     text-align: center;
-    padding: 22px;
+
+    padding: 22px 15px;
+
     margin-top: auto;
 }
 
 footer p {
     font-size: 14px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
 }
 
-@media(max-width: 500px) {
+/* Tablet */
+
+@media (max-width: 768px) {
 
     nav {
-        padding: 18px 20px;
+        padding: 18px 25px;
+    }
+
+    .main {
+        padding: 35px 20px;
+        align-items: flex-start;
+    }
+
+    .form-card {
+        max-width: 480px;
+    }
+
+}
+
+/* Mobile */
+
+@media (max-width: 550px) {
+
+    nav {
+        padding: 17px 20px;
+
+        justify-content: center;
+        text-align: center;
+
+        gap: 8px;
     }
 
     nav h2 {
         font-size: 22px;
     }
 
+    nav span {
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .main {
+        padding: 25px 15px;
+    }
+
     .form-card {
-        padding: 30px 22px;
+        padding: 28px 22px;
+        border-radius: 12px;
+    }
+
+    .form-header {
+        margin-bottom: 25px;
     }
 
     .form-header h1 {
         font-size: 23px;
+    }
+
+    .form-group {
+        margin-bottom: 17px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        font-size: 16px;
+    }
+
+    footer {
+        padding: 18px 12px;
+    }
+
+}
+
+/* Small mobile */
+
+@media (max-width: 380px) {
+
+    nav {
+        padding: 15px 12px;
+    }
+
+    nav h2 {
+        font-size: 20px;
+    }
+
+    .main {
+        padding: 20px 10px;
+    }
+
+    .form-card {
+        padding: 24px 16px;
+    }
+
+    .form-header h1 {
+        font-size: 21px;
+    }
+
+    .form-header p {
+        font-size: 13px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+    }
+
+    .create-btn {
+        font-size: 15px;
+        padding: 13px 8px;
+    }
+
+    footer p {
+        font-size: 12px;
+    }
+
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 
 }
@@ -398,7 +607,7 @@ footer p {
 
         <?php if ($message !== ""): ?>
 
-            <div class="message <?php echo $messageType; ?>">
+            <div class="message <?php echo htmlspecialchars($messageType); ?>">
                 <?php echo htmlspecialchars($message); ?>
             </div>
 
