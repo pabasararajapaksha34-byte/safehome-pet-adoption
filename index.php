@@ -1,9 +1,20 @@
 
+<?php
+
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+require_once __DIR__ . "/language.php";
+
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= htmlspecialchars($lang, ENT_QUOTES, 'UTF-8') ?>">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>SafeHome - Pet Care & Adoption</title>
 
     <style>
@@ -17,6 +28,9 @@
         body {
             background: #f5f9f7;
             color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         /* Navigation */
@@ -28,6 +42,8 @@
             align-items: center;
             color: white;
             box-shadow: 0 3px 12px #00000015;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         nav h2 {
@@ -35,9 +51,11 @@
             font-weight: bold;
         }
 
-        nav div {
+        nav .nav-links {
             display: flex;
             gap: 30px;
+            align-items: center;
+            flex-wrap: wrap;
         }
 
         nav a {
@@ -51,24 +69,49 @@
             color: #b9e8d1;
         }
 
+        /* Language Selector */
+        .language-selector {
+            display: flex;
+            align-items: center;
+        }
+
+        .language-selector select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            color: #176b50;
+            font-size: 14px;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
         /* Hero Section */
         .hero {
             text-align: center;
             padding: 100px 20px;
             background: linear-gradient(135deg, #e3f3eb, #d3ebdf);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         .hero h1 {
-            font-size: 46px;
+            font-size: clamp(28px, 4vw, 46px);
             color: #176b50;
             margin-bottom: 22px;
+            max-width: 100%;
         }
 
         .hero p {
-            font-size: 17px;
+            font-size: clamp(14px, 1.5vw, 17px);
             line-height: 1.8;
             color: #555;
             margin-bottom: 32px;
+            max-width: 850px;
+            padding: 0 10px;
         }
 
         .hero a {
@@ -87,128 +130,129 @@
             transform: translateY(-3px);
         }
 
-        /* Modules Section */
-        .modules {
-            padding: 70px 8%;
-            text-align: center;
-        }
-
-        .modules h2 {
-            color: #176b50;
-            font-size: 32px;
-            margin-bottom: 12px;
-        }
-
-        .modules .subtitle {
-            color: #777;
-            margin-bottom: 45px;
-            font-size: 16px;
-        }
-
-        .container {
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-            flex-wrap: wrap;
-        }
-
-        /* Module Cards */
-        .card {
-            background: white;
-            padding: 38px 25px;
-            width: 290px;
-            border-radius: 14px;
-            box-shadow: 0 4px 18px #00000012;
-            transition: 0.3s;
-            border: 1px solid #e5eee9;
-        }
-
-        .card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 10px 25px #00000020;
-        }
-
-        .card .icon {
-            font-size: 42px;
-            margin-bottom: 20px;
-        }
-
-        .card h3 {
-            color: #176b50;
-            font-size: 21px;
-            margin-bottom: 16px;
-        }
-
-        .card p {
-            line-height: 1.7;
-            color: #666;
-            font-size: 15px;
-            margin-bottom: 25px;
-        }
-
-        .card a {
-            display: inline-block;
-            background: #176b50;
-            color: white;
-            padding: 12px 27px;
-            text-decoration: none;
-            border-radius: 6px;
-            font-size: 14px;
-            transition: 0.3s;
-        }
-
-        .card a:hover {
-            background: #10543e;
-        }
-
         /* Footer */
         footer {
             background: #176b50;
             color: white;
             text-align: center;
-            padding: 25px;
+            padding: 25px 15px;
             margin-top: 20px;
         }
 
         footer p {
             font-size: 14px;
+            line-height: 1.6;
         }
 
-        /* Responsive Design */
-        @media (max-width: 600px) {
+        /* Tablet Screens */
+        @media (max-width: 900px) {
+
             nav {
-                flex-direction: column;
-                gap: 18px;
-                padding: 20px;
+                padding: 20px 5%;
             }
 
-            nav div {
-                gap: 18px;
-                flex-wrap: wrap;
-                justify-content: center;
+            nav h2 {
+                font-size: 24px;
+            }
+
+            nav .nav-links {
+                gap: 20px;
             }
 
             .hero {
-                padding: 70px 20px;
+                padding: 80px 25px;
+            }
+
+        }
+
+        /* Mobile Screens */
+        @media (max-width: 600px) {
+
+            nav {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                gap: 18px;
+                padding: 20px 15px;
+            }
+
+            nav h2 {
+                font-size: 25px;
+            }
+
+            nav .nav-links {
+                width: 100%;
+                gap: 15px;
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            nav a {
+                font-size: 14px;
+            }
+
+            .language-selector {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .language-selector select {
+                padding: 9px 15px;
+                font-size: 14px;
+            }
+
+            .hero {
+                padding: 65px 18px;
             }
 
             .hero h1 {
-                font-size: 32px;
+                font-size: 30px;
+                margin-bottom: 18px;
             }
 
-            .modules {
-                padding: 50px 15px;
+            .hero p {
+                font-size: 14px;
+                line-height: 1.8;
+                margin-bottom: 25px;
             }
 
-            .modules h2 {
-                font-size: 27px;
+            .hero a {
+                padding: 13px 23px;
+                font-size: 14px;
             }
 
-            .card {
-                width: 100%;
-                max-width: 350px;
+            footer {
+                padding: 20px 12px;
             }
+
+            footer p {
+                font-size: 12px;
+            }
+
         }
+
+        /* Very Small Mobile Screens */
+        @media (max-width: 360px) {
+
+            nav h2 {
+                font-size: 22px;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .hero p {
+                font-size: 13px;
+            }
+
+            .hero a {
+                padding: 12px 18px;
+                font-size: 13px;
+            }
+
+        }
+
     </style>
 </head>
 
@@ -216,98 +260,61 @@
 
 <!-- Navigation -->
 <nav>
+
     <h2>SafeHome 🐾</h2>
 
-    <div>
-        <a href="index.php">Home</a>
-        <a href="#modules">Modules</a>
-        <a href="Member-1-User-Management/admin-login.php">
-            Admin Login
+    <div class="nav-links">
+
+        <a href="/safehome/index.php">
+            <?= htmlspecialchars(t("home"), ENT_QUOTES, 'UTF-8') ?>
         </a>
+
+        <a href="/safehome/Member-1-User-Management/admin-login.php">
+            <?= htmlspecialchars(t("admin_login"), ENT_QUOTES, 'UTF-8') ?>
+        </a>
+
+        <!-- Language Selector -->
+        <form method="GET" action="/safehome/index.php" class="language-selector">
+
+            <select name="lang" onchange="this.form.submit()">
+
+                <option value="en" <?= $lang === "en" ? "selected" : "" ?>>
+                    English
+                </option>
+
+                <option value="si" <?= $lang === "si" ? "selected" : "" ?>>
+                    සිංහල
+                </option>
+
+                <option value="ta" <?= $lang === "ta" ? "selected" : "" ?>>
+                    தமிழ்
+                </option>
+
+            </select>
+
+        </form>
+
     </div>
+
 </nav>
 
 <!-- Hero Section -->
 <section class="hero">
 
-    <h1>Give Every Pet a Safe Home</h1>
+    <h1>
+        <?= htmlspecialchars(t("hero_title"), ENT_QUOTES, 'UTF-8') ?>
+    </h1>
 
     <p>
-        Protecting street animals and creating a better
-        future for every cat and dog.<br>
-        Together, we can make a difference.
+        <?= htmlspecialchars(t("hero_description"), ENT_QUOTES, 'UTF-8') ?>
+        <br>
+        <?= htmlspecialchars(t("hero_subtitle"), ENT_QUOTES, 'UTF-8') ?>
     </p>
 
-    <a href="#modules">Explore Our Services</a>
-
-</section>
-
-<!-- Modules Section -->
-<section class="modules" id="modules">
-
-    <h2>Our System Modules</h2>
-
-    <p class="subtitle">
-        Explore our services and help us create a safer home for every pet.
-    </p>
-
-    <div class="container">
-
-        <!-- User Management -->
-        <div class="card">
-
-            <div class="icon">👤</div>
-
-            <h3>User Management</h3>
-
-            <p>
-                Register, login and manage user account information
-                through our user management system.
-            </p>
-
-            <a href="Member-1-User-Management/">
-                Explore
-            </a>
-
-        </div>
-
-        <!-- Pet Management -->
-        <div class="card">
-
-            <div class="icon">🐶</div>
-
-            <h3>Pet Management</h3>
-
-            <p>
-                Manage pet information and maintain animal
-                records through our pet management system.
-            </p>
-
-            <a href="Member-2-Pet-Management/">
-                Explore
-            </a>
-
-        </div>
-
-        <!-- Adoption Management -->
-        <div class="card">
-
-            <div class="icon">❤️</div>
-
-            <h3>Adoption Management</h3>
-
-            <p>
-                Help animals find loving homes and make
-                the adoption process easier and safer.
-            </p>
-
-            <a href="Member-3-Adoption-Management/">
-                Explore
-            </a>
-
-        </div>
-
-    </div>
+    <!-- Direct Member 1 Login -->
+    <a href="/safehome/Member-1-User-Management/login.php">
+        <?= htmlspecialchars(t("explore_services"), ENT_QUOTES, 'UTF-8') ?>
+    </a>
 
 </section>
 
@@ -315,8 +322,8 @@
 <footer>
 
     <p>
-        &copy; <?php echo date("Y"); ?>
-        SafeHome | Protecting Every Paw 🐾
+        &copy; <?= date("Y") ?>
+        <?= htmlspecialchars(t("footer_text"), ENT_QUOTES, 'UTF-8') ?> 🐾
     </p>
 
 </footer>

@@ -13,8 +13,8 @@ require_once __DIR__ . "/../language.php";
     <title><?= htmlspecialchars(t("user_management")) ?> - SafeHome</title>
 
     <style>
-
         /* General Reset */
+
         * {
             margin: 0;
             padding: 0;
@@ -38,6 +38,7 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Header */
+
         header {
             width: 100%;
             background: #176b50;
@@ -49,6 +50,8 @@ require_once __DIR__ . "/../language.php";
             flex-wrap: wrap;
             gap: 15px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            position: relative;
+            z-index: 5;
         }
 
         header h2 {
@@ -57,6 +60,7 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Navigation */
+
         nav {
             display: flex;
             align-items: center;
@@ -79,6 +83,7 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Language Selector */
+
         .language-selector {
             display: flex;
             align-items: center;
@@ -96,11 +101,13 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Welcome Section */
+
         .welcome {
             width: 100%;
-            background: #d2ebdd;
+            background: linear-gradient(135deg, #d2ebdd, #eaf8ef);
             text-align: center;
-            padding: 75px 7%;
+            padding: 65px 7%;
+            position: relative;
         }
 
         .welcome h1 {
@@ -120,6 +127,7 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Features Section */
+
         .features {
             width: 100%;
             padding: 55px 7%;
@@ -134,9 +142,11 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Cards Grid */
+
         .cards {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 350px));
+            justify-content: center;
             gap: 25px;
             width: 100%;
             max-width: 1100px;
@@ -194,6 +204,7 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Footer */
+
         footer {
             width: 100%;
             background: #176b50;
@@ -210,6 +221,7 @@ require_once __DIR__ . "/../language.php";
         }
 
         /* Tablet */
+
         @media (max-width: 900px) {
 
             header {
@@ -217,21 +229,22 @@ require_once __DIR__ . "/../language.php";
             }
 
             .cards {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 350px));
+                justify-content: center;
                 gap: 20px;
             }
 
             .welcome {
-                padding: 65px 5%;
+                padding: 55px 5%;
             }
 
             .features {
                 padding: 45px 5%;
             }
-
         }
 
         /* Mobile */
+
         @media (max-width: 600px) {
 
             header {
@@ -262,7 +275,7 @@ require_once __DIR__ . "/../language.php";
             }
 
             .welcome {
-                padding: 55px 20px;
+                padding: 45px 20px;
             }
 
             .welcome h1 {
@@ -309,10 +322,10 @@ require_once __DIR__ . "/../language.php";
                 padding: 20px 15px;
                 font-size: 13px;
             }
-
         }
 
         /* Small Mobile */
+
         @media (max-width: 380px) {
 
             header {
@@ -329,7 +342,7 @@ require_once __DIR__ . "/../language.php";
             }
 
             .welcome {
-                padding: 45px 15px;
+                padding: 40px 15px;
             }
 
             .welcome h1 {
@@ -343,26 +356,28 @@ require_once __DIR__ . "/../language.php";
             .card {
                 padding: 25px 18px;
             }
-
         }
 
         /* Reduced Motion */
+
         @media (prefers-reduced-motion: reduce) {
+
             *,
             *::before,
             *::after {
                 scroll-behavior: auto !important;
+                animation: none !important;
                 transition: none !important;
             }
         }
 
     </style>
-
 </head>
 
 <body>
 
     <!-- Header -->
+
     <header>
 
         <h2>SafeHome 🐾</h2>
@@ -377,7 +392,6 @@ require_once __DIR__ . "/../language.php";
                 <?= htmlspecialchars(t("user_management")) ?>
             </a>
 
-            <!-- Language Selector -->
             <form method="GET" action="index.php" class="language-selector">
 
                 <select name="lang" onchange="this.form.submit()">
@@ -403,6 +417,7 @@ require_once __DIR__ . "/../language.php";
     </header>
 
     <!-- Welcome Section -->
+
     <section class="welcome">
 
         <h1>
@@ -420,6 +435,7 @@ require_once __DIR__ . "/../language.php";
     </section>
 
     <!-- Features Section -->
+
     <section class="features">
 
         <h2>
@@ -429,6 +445,7 @@ require_once __DIR__ . "/../language.php";
         <div class="cards">
 
             <!-- Register Card -->
+
             <div class="card">
 
                 <h3>
@@ -446,6 +463,7 @@ require_once __DIR__ . "/../language.php";
             </div>
 
             <!-- Login Card -->
+
             <div class="card">
 
                 <h3>
@@ -463,6 +481,7 @@ require_once __DIR__ . "/../language.php";
             </div>
 
             <!-- My Profile Card -->
+
             <?php if (isset($_SESSION["user_id"])) { ?>
 
                 <div class="card">
@@ -488,6 +507,7 @@ require_once __DIR__ . "/../language.php";
     </section>
 
     <!-- Footer -->
+
     <footer>
 
         <p>
