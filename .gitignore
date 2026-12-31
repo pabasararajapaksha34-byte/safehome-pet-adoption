@@ -1,0 +1,23 @@
+# macOS files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*~
+
+# IDE settings
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local database backups
+*.sql.backup
+*.sql.gz
