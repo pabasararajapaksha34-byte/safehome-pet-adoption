@@ -8,7 +8,7 @@ require_once __DIR__ . "/../config/database.php";
     Check whether the user is logged in.
 */
 if (!isset($_SESSION["user_id"])) {
-    header("Location: ../../login.php");
+    header("Location: ../../Member-1-User-Management/login.php");
     exit;
 }
 
